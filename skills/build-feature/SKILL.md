@@ -108,11 +108,13 @@ The title follows `build.pull_request_title`, with the subject of the worker's m
 
 - `green`: score it (step 5). A check the shipper reran counts as flaky.
 - `ci-failed` or `check-failed`: send the failed check and the log excerpt to the worker, verbatim. It reports `fixed`; ship again.
-- `conflict`: send the conflicting files to the worker as a rebase conflict. It reports `reviewable`; review the resolution (one round, step 4), then ship with « push and update ».
+- `conflict`: send the conflicting files as a rebase conflict to a fresh worker, started as « Fresh agent instead of a message » of [coding-agents.md](coding-agents.md) says: a resolution needs the two diffs, not the whole build that the first worker's context re-reads at every call. It reports `reviewable`; review the resolution (one round, step 4), then ship with « push and update ».
 
 ## 5. Gates, score and merge
 
 Follow [serenity.md](serenity.md): run every gate, score the pull request, write the breakdown, then merge it or hand it to the person. Merge one pull request at a time.
+
+A pull request is brought up to date only when its turn to merge comes. Take the green pull requests one at a time, those that wait for no person's decision first. When the next one is behind `<main>`, start a shipper with « rebase, push and update pull request #<pr> » (step 4b) and run the gates once it reports `green`; a conflict goes through step 4b as usual. Never rebase the others meanwhile: each merge would make them stale again, and every rebase costs a shipper, a push, a CI run and a wait.
 
 ## 5b. Wait for a person's merge
 
@@ -126,7 +128,7 @@ When a pull request goes to the person (step 5) and an issue of the queue is blo
 ## 6. After a merge
 
 1. `git pull --ff-only` in the main checkout. A base other than the git host's default branch closes no issue on merge: **Close a delivered issue**.
-2. Every other branch with a pull request is now behind `<main>`: start a shipper with « rebase, push and update » (step 4b). A conflict goes to the worker and gets one local review round on its resolution before the push. Then score the pull request again.
+2. Leave the other pull requests as they are, even though they are now behind `<main>`: each is rebased when its turn to merge comes (step 5). A pull request handed to the person is rebased once the person has decided, not before.
 3. Clean up the merged worker (step 1a).
 4. Plan again (step 1): issues unblocked by this merge can start now, within the cap.
 
