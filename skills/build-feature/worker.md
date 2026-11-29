@@ -23,7 +23,7 @@ The orchestrator created your worktree on your branch, from an up-to-date `<main
 cd <worktree> && git status --short --branch && factory="$(git rev-parse --path-format=absolute --git-common-dir)/factory/<branch>" && mkdir -p "$factory" && echo "$factory"
 ```
 
-Keep the evidence you produce (screenshots, recordings, command output) in `<factory>/evidence/`, unless the verification skill names another place.
+Keep the evidence you produce (screenshots, recordings, command output) in `<factory>/evidence/`, unless the verification skill names another place. A copy of the issue you keep there is `issue-body.md`: the shipper publishes `pr-body.md`, and another `body.md` beside it gets published by mistake.
 
 Then set the worktree up the way the repository does (install dependencies, build what the checks need). A file git ignores, like `.env`, is not in a new worktree: link it from the main checkout (`git worktree list` names it) rather than copying secrets around. Never start or reset a shared service (a database, a dev server) the main checkout uses; start your own when the checks need one and the repository allows it.
 

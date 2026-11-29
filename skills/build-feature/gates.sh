@@ -1,8 +1,10 @@
 #!/bin/sh
-# Local facts for the gates of serenity.md. Usage, from a checkout: sh gates.sh <branch>
+# Local facts for the gates of serenity.md. Usage, from a checkout: sh gates.sh <branch> [<base>]
+# <base> is the batch's base branch; it defaults to repository.main_branch.
 set -u
 
-branch=${1:?usage: gates.sh <branch>}
+branch=${1:?usage: gates.sh <branch> [<base>]}
+main=${2:-}
 root=$(git rev-parse --show-toplevel) || exit 1
 config="$root/docs/agents/factory.yml"
 [ -f "$config" ] || { echo "no docs/agents/factory.yml in $root"; exit 1; }
@@ -41,7 +43,7 @@ protected_paths() {
     }' "$config"
 }
 
-main=$(setting repository main_branch)
+[ -n "$main" ] || main=$(setting repository main_branch)
 main=${main:-main}
 location=$(setting specs location)
 specs=$(setting specs folder)
@@ -82,7 +84,7 @@ done
 
 echo "added suppressions:"
 git diff "$base...$branch" |
-  grep -n -E '^\+.*(eslint-disable|oxlint-disable|biome-ignore|@ts-ignore|@ts-expect-error|@ts-nocheck|type: ?ignore|noqa|pylint: ?disable|rubocop:disable|nolint|@SuppressWarnings|#\[allow\(|\.skip\(|\.only\(|xit\(|xdescribe\(|@Disabled|@Ignore|#\[ignore\]|pytest\.mark\.skip)' |
+  grep -n -E '^\+.*(eslint-disable|oxlint-disable|biome-ignore|@ts-ignore|@ts-expect-error|@ts-nocheck|type: ?ignore|noqa|pylint: ?disable|rubocop:disable|nolint|@SuppressWarnings|#\[allow\(|\.skip\(|\.only\(|[^.[:alnum:]_$]x(it|describe)\(|@Disabled|@Ignore|#\[ignore\]|pytest\.mark\.skip)' |
   sed 's/^/  /'
 
 echo "existing files modified, deleted or renamed (look for migrations):"

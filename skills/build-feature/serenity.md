@@ -2,14 +2,14 @@
 
 The orchestrator decides here whether a pull request merges without a person. Two parts: **gates**, facts that each hand the pull request to a person whatever the score, and the **serenity score**, how calm you would be merging it without anyone reading it.
 
-`docs/agents/factory.yml` gives `build.auto_merge`, `build.serenity_threshold`, `repository.merge_method`, `protected_paths` and `people.hand_work_to`; operations in **bold** are commands of `docs/agents/git-host.md` (on GitLab, a « pull request » is a merge request). Below, `<main>` is the main branch.
+`docs/agents/factory.yml` gives `build.auto_merge`, `build.serenity_threshold`, `repository.merge_method`, `protected_paths` and `people.hand_work_to`; operations in **bold** are commands of `docs/agents/git-host.md` (on GitLab, a « pull request » is a merge request). Below, `<main>` is the batch's base (`SKILL.md`).
 
 ## 1. Gates
 
 Gather the facts in two calls, from the main checkout:
 
 - **Pull request facts**: open, draft, base, head commit, CI, closed issues.
-- `sh <skill dir>/gates.sh <branch>`: the head commit, the commits behind `<main>`, the changed lines, each spec touched with its status line and unticked boxes, the changed files under `protected_paths` (entries in prose are listed for you to check by hand), the added suppressions, and the existing files the branch modifies, deletes or renames. Its head must be the head of **Pull request facts**: otherwise the local branch is stale, and you fetch it first.
+- `sh <skill dir>/gates.sh <branch> <main>`: the head commit, the commits behind `<main>`, the changed lines, each spec touched with its status line and unticked boxes, the changed files under `protected_paths` (entries in prose are listed for you to check by hand), the added suppressions, and the existing files the branch modifies, deletes or renames. Its head must be the head of **Pull request facts**: otherwise the local branch is stale, and you fetch it first.
 
 Read **Pull request diff** only where a fact needs a closer look: a migration among the modified files, a suppression to judge, a change other features rely on.
 
@@ -32,7 +32,7 @@ Branch protection on `<main>`, when the repository has it, enforces the CI and u
 
 ## 2. Score
 
-Start at **100** and subtract, using the worker's reports, the reviews and the diff. The score measures the risk of the branch as it is, not the path it took: what a person or the orchestrator decided, and the work that followed from it (a dependency the person chose, a rebase onto a pull request merged first, an adaptation to a contract `<main>` changed), costs nothing. A pull request a person would merge without changing anything scores at least 80.
+Start at **100** and subtract, using the worker's reports and the reviews, read from the files saved in the branch's factory folder (`worker-<n>.md`, `review-<n>.md`, `ship-<n>.md`), and the diff. The score measures the risk of the branch as it is, not the path it took: what a person or the orchestrator decided, and the work that followed from it (a dependency the person chose, a rebase onto a pull request merged first, an adaptation to a contract `<main>` changed), costs nothing. A pull request a person would merge without changing anything scores at least 80.
 
 | Signal | Points |
 | --- | --- |

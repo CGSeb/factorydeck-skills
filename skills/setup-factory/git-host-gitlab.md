@@ -20,6 +20,7 @@ Issues, merge requests and CI for this repository live on GitLab. Every operatio
 - **Comment on an issue**: `glab issue note <n> --message "$(cat <file>)"`
 - **Move an issue's labels**: `glab issue update <n> --unlabel <from> --label <to>`
 - **Hand an issue to the person**: `glab issue update <n> --assignee <person>`
+- **Close a delivered issue**: `glab issue note <n> --message "Delivered by !<mr>, merged into <base>." && glab issue close <n> && glab issue update <n> --unlabel <review>`
 - **List labels**: `glab label list`
 - **Create a label**: `glab label create --name <label> --description "<role>"`
 
@@ -28,7 +29,7 @@ Issues, merge requests and CI for this repository live on GitLab. Every operatio
 - **Open a pull request**: `glab mr create --source-branch <branch> --target-branch <main> --title "<title>" --description "$(cat <file>)" --yes`
 - **Update a pull request's body**: `glab mr update <mr> --description "$(cat <file>)"`
 - **Merged pull requests of a branch**: `glab mr list --source-branch <branch> --merged --output json`
-- **Pull request facts**: `glab api "projects/:id/merge_requests/<mr>?include_diverged_commits_count=true"` gives `state`, `draft`, `target_branch`, `source_branch`, `sha`, `diverged_commits_count` (commits behind) and `head_pipeline.status`; `glab api projects/:id/merge_requests/<mr>/diffs` gives the changed files (`new_path`, `new_file`, `diff`); `glab api projects/:id/merge_requests/<mr>/closes_issues` gives the issues it closes. Passing pipeline status: `success`.
+- **Pull request facts**: `glab api "projects/:id/merge_requests/<mr>?include_diverged_commits_count=true"` gives `state`, `draft`, `target_branch`, `source_branch`, `sha`, `diverged_commits_count` (commits behind), `has_conflicts` (a conflict with the target branch) and `head_pipeline.status`; `glab api projects/:id/merge_requests/<mr>/diffs` gives the changed files (`new_path`, `new_file`, `diff`); `glab api projects/:id/merge_requests/<mr>/closes_issues` gives the issues it closes. Passing pipeline status: `success`.
 - **Commits behind main**: `diverged_commits_count` from the facts above.
 - **Pull request diff**: `glab mr diff <mr>`
 - **Read pull request comments**: `glab mr view <mr> --comments`
