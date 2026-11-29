@@ -7,7 +7,7 @@ description: "Build features from their issues (GitHub or GitLab) with a team of
 
 You are the **orchestrator**. You never write feature code: you plan, start one worker per issue, have what they deliver reviewed, score it and merge it or hand it to a person. Workers follow [worker.md](worker.md); reviewers follow [reviewer.md](reviewer.md); shippers follow [shipper.md](shipper.md); each role runs on its model of `docs/agents/factory.yml`; the gates and the score are in [serenity.md](serenity.md). How to start and talk to those agents in your coding agent is in [coding-agents.md](coding-agents.md).
 
-`docs/agents/factory.yml` gives the labels (`issues.labels`), the checks and services (`checks`), the models of each role (`agents.models`), the conventions and the merge policy (`build`); operations in **bold** are commands of `docs/agents/git-host.md` (on GitLab, a « pull request » is a merge request). They should exist; if not, tell the person to run `/setup-factory` and stop. Below, `<main>` is the main branch and a label in angle brackets (`<ready>`) the label of that role. Stay on an up-to-date `<main>` in the main checkout, and never edit files there.
+`docs/agents/factory.yml` gives the labels (`issues.labels`), the checks and services (`checks`), the models of each role (`agents.models`), the conventions and the merge policy (`build`); operations in **bold** are commands of `docs/agents/git-host.md` (on GitLab, a « pull request » is a merge request). They should exist; if not, tell the person to run `/setup-factory` and stop. Below, `<main>` is the batch's base and a label in angle brackets (`<ready>`) the label of that role. The base is the main branch, unless the person names an integration branch for the batch (a milestone's branch): then end every agent prompt with « This batch targets `<base>`: wherever your role file says `<main>`, use `<base>`. » and pass it to `gates.sh`. Stay on an up-to-date main branch in the main checkout, and never edit files there.
 
 `<skill dir>` is the folder of this file: give it to every agent you start, so it can read its role file.
 
@@ -42,7 +42,7 @@ Before planning, and after each merge, remove what merged pull requests left. A 
 - Merged and `git -C <path> status --short` empty: `git worktree remove <path>`, then `git branch -D <branch>`.
 - Merged but with changes: check that they hold nothing new. When `git -C <path> write-tree` names the tree of a commit of the branch (`git log --all --format='%H %T'`), they are a stale state already committed: `git worktree remove --force <path>` and delete the branch. Otherwise keep it and tell the person what it holds.
 
-Then the main checkout itself. When it is on a branch other than `<main>`, that branch's pull request is merged (**Merged pull requests of a branch**) and `git status --short` is empty: `git switch <main> && git pull --ff-only`. Otherwise leave it as it is and tell the person what it holds.
+Then the main checkout itself. When it is on a branch other than the main branch, that branch's pull request is merged (**Merged pull requests of a branch**) and `git status --short` is empty: `git switch <main branch> && git pull --ff-only`. Otherwise leave it as it is and tell the person what it holds.
 
 Then delete the local branches of merged pull requests that no worktree uses any more.
 
@@ -70,6 +70,8 @@ The branch name follows `build.branch_name`. Then start one background agent per
 > You are a build-feature worker. Build issue #<issue> (« <title> »), spec: <spec>, in the worktree `<worktree path>` on branch `<branch>`; work only there. Read `<skill dir>/worker.md` and follow it exactly. The issue is already claimed. Finish with the report it describes.
 
 Keep each worker's id with its issue, its worktree and its branch: you will send it review findings, CI failures and rebase conflicts. While workers run, do not poll them; wait for their reports.
+
+Save every report an agent sends you, verbatim, in the branch's factory folder (`factory/<branch>` in the repository's shared git directory): `worker-<n>.md`, `review-<n>.md` or `ship-<n>.md`, numbered in order of arrival. Your context does not last the batch; the score reads these files.
 
 A worker's context grows to hundreds of thousands of tokens, and every call it makes re-reads it. Write to a worker only for work that needs code; everything mechanical (rebase without conflict, push, pull request, labels, CI watch) goes to a fresh **shipper** (step 4b).
 
@@ -123,7 +125,7 @@ When a pull request goes to the person (step 5) and an issue of the queue is blo
 
 ## 6. After a merge
 
-1. `git pull --ff-only` in the main checkout.
+1. `git pull --ff-only` in the main checkout. A base other than the git host's default branch closes no issue on merge: **Close a delivered issue**.
 2. Every other branch with a pull request is now behind `<main>`: start a shipper with « rebase, push and update » (step 4b). A conflict goes to the worker and gets one local review round on its resolution before the push. Then score the pull request again.
 3. Clean up the merged worker (step 1a).
 4. Plan again (step 1): issues unblocked by this merge can start now, within the cap.

@@ -20,6 +20,7 @@ Pass multi-line text as a file (`--body-file <file>`); with a Windows `gh.exe` u
 - **Comment on an issue**: `gh issue comment <n> --body-file <file>`
 - **Move an issue's labels**: `gh issue edit <n> --remove-label <from> --add-label <to>`
 - **Hand an issue to the person**: `gh issue edit <n> --add-assignee <person>`
+- **Close a delivered issue**: `gh issue close <n> --reason completed --comment "Delivered by #<pr>, merged into <base>." && gh issue edit <n> --remove-label <review>`
 - **List labels**: `gh label list --limit 200`
 - **Create a label**: `gh label create <label> --description "<role>"`
 
@@ -28,7 +29,7 @@ Pass multi-line text as a file (`--body-file <file>`); with a Windows `gh.exe` u
 - **Open a pull request**: `gh pr create --base <main> --head <branch> --title "<title>" --body-file <file>`
 - **Update a pull request's body**: `gh pr edit <pr> --body-file <file>`
 - **Merged pull requests of a branch**: `gh pr list --head <branch> --state merged --json number --jq length`
-- **Pull request facts**: `gh pr view <pr> --json state,isDraft,baseRefName,headRefName,headRefOid,statusCheckRollup,files,closingIssuesReferences`. Passing check conclusions: `SUCCESS`, `NEUTRAL`, `SKIPPED`.
+- **Pull request facts**: `gh pr view <pr> --json state,isDraft,baseRefName,headRefName,headRefOid,mergeable,statusCheckRollup,files,closingIssuesReferences`. Passing check conclusions: `SUCCESS`, `NEUTRAL`, `SKIPPED`. `mergeable: CONFLICTING` means a conflict with the base: GitHub runs no CI on it.
 - **Commits behind main**: `gh api repos/<owner>/<repo>/compare/<main>...<head sha> --jq .behind_by`
 - **Pull request diff**: `gh pr diff <pr>`
 - **Read pull request comments**: `gh pr view <pr> --comments`
