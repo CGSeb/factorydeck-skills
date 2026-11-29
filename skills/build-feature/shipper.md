@@ -13,7 +13,7 @@ git fetch origin <main> && { git merge-base --is-ancestor origin/<main> HEAD || 
 ```
 
 - A conflict: `git rebase --abort`, then report `conflict` with the conflicting files (from `git status` before the abort). Stop.
-- No conflict: run the check command (logged). It fails: report `check-failed` with the failing step and the last 30 lines of its log. Stop.
+- No conflict: go on to the push without running the check command. The worker ran it on the branch, and CI runs it on the rebased head (step 4); a second full run here only slows the machine for the agents that run theirs.
 
 ## 2. Push
 
@@ -35,7 +35,7 @@ Then **Move an issue's labels** from the working label to the review label.
 Read **Pull request facts** first. A pull request in conflict with its base gets no CI: report `conflict` with the files of `git merge-tree --write-tree --name-only origin/<main> HEAD` (the lines after the first). Otherwise **Watch CI**, as a long command: it returns when every check has ended.
 
 - Every check passes: report `green`.
-- No CI at all after a few minutes, and no conflict: report `green` with `no_ci: true`; the orchestrator decides.
+- No CI at all after a few minutes, and no conflict: run the check command (logged) in the worktree. It fails: report `check-failed` with the failing step and the last 30 lines of its log. It passes: report `green` with `no_ci: true`; the orchestrator decides.
 - A check fails: get its log (**Failed CI log**, saved to a file), keep the lines that show the failure (about 40), and report `ci-failed` with them. Do not rerun a failed check unless the failure is plainly unrelated to the branch (a runner or network error before any project step ran); if you rerun one, say so in `reran`.
 
 ## Report

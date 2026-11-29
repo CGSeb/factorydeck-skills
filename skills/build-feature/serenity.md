@@ -91,4 +91,4 @@ After posting it, read the comment back and check those three lines before you m
 - **Auto-merge on, every gate passes and the score reaches the threshold**: **Comment on a pull request** with the breakdown, then **Merge a pull request** with the configured method, the pull request's title and the head commit you scored. The git host refuses the merge if the branch moved since.
 - **Otherwise**: **Comment on a pull request** with the breakdown followed by the reasons the merge is refused (each gate failure, or the score below the threshold, or auto-merge off), then **Hand a pull request to the person**. The issue keeps the review label; the worker's worktree stays for follow-up.
 
-Never merge a pull request with a failed gate, and never change the threshold, a gate or `docs/agents/factory.yml` to let one through.
+Never merge a pull request with a failed gate, and never change the threshold, a gate or `docs/agents/factory.yml` to let one through. Run the merge as a command of its own, after reading the gates' output, never chained after the command that gathers them.
