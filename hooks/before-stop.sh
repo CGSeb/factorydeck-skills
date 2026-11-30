@@ -1,8 +1,8 @@
 #!/bin/sh
-# Stop gate of factorydeck-skills. Before an agent stops with work that is not on the main
-# branch yet, runs checks.command of docs/agents/factory.yml and sends the agent back while it
-# fails, at most MAX_BLOCKS times in a row so that a run always ends. Does nothing in a
-# repository without that file, or when it sets checks.stop_gate to false.
+# Stop gate of factorydeck-skills. Before an agent stops with uncommitted changes or commits
+# that no remote branch holds, runs checks.command of docs/agents/factory.yml and sends the
+# agent back while it fails, at most MAX_BLOCKS times in a row so that a run always ends.
+# Does nothing in a repository without that file, or when it sets checks.stop_gate to false.
 set -u
 
 MAX_BLOCKS=3
@@ -54,9 +54,14 @@ esac
 
 main=$(setting repository main_branch)
 dirty=$(git status --porcelain 2>/dev/null)
-ahead=$(git rev-list --count "origin/${main:-main}..HEAD" 2>/dev/null || echo 0)
-if [ -z "$dirty" ] && [ "$ahead" -eq 0 ]; then
-  exit 0
+if [ -z "$dirty" ]; then
+  # A clean HEAD that a remote branch holds is published, even when it is ahead of the main
+  # branch, as an integration branch is.
+  published=$(git for-each-ref --count=1 --contains HEAD refs/remotes 2>/dev/null)
+  ahead=$(git rev-list --count "origin/${main:-main}..HEAD" 2>/dev/null || echo 0)
+  if [ -n "$published" ] || [ "$ahead" -eq 0 ]; then
+    exit 0
+  fi
 fi
 
 key=$(printf '%s %s' "$(field session_id)" "$root" | cksum | cut -d ' ' -f 1)
