@@ -41,6 +41,16 @@ Main branch protection on the git host is the guardrail every agent shares: offe
 - **Agents with a stop hook of their own**: point it at the script, `sh <plugin folder>/hooks/before-stop.sh`. It reads the hook's JSON from its input when there is one, and the current directory otherwise; exit code 2 means « keep working », with the reason on standard error.
 - **Others**: no gate. The worker's own steps still run the check command before each report.
 
+## Sending sessions to FactoryDeck
+
+What the `factorydeck` CLI does for each agent, for a project with a dashboard (`setup-factory`, step 3.8):
+
+| Agent | Hook that `factorydeck hooks install` adds | Sessions read by the CLI | When the hook takes effect |
+| --- | --- | --- | --- |
+| Claude Code | `Stop` and `SessionEnd` | yes | from the next session: a running one may not load it |
+| Codex | `notify` | yes | from the next session |
+| Others | none | no | — |
+
 ## Subagents
 
 `build-feature` starts background agents. How each agent does it is in `build-feature/coding-agents.md`; there is nothing to set up, except:
