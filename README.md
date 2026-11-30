@@ -129,6 +129,8 @@ You need `git`, and the [GitHub CLI](https://cli.github.com/) or the [GitLab CLI
 
 [**FactoryDeck**](https://github.com/CGSeb/factorydeck) is the dashboard of this factory. It reads your agent sessions and your issues, and shows how each one went: where a person had to step in, which errors and frictions slowed the agents, and how the share of issues merged without a person grows from one retro to the next. The skills work without it.
 
+Set `dashboard.url` in `docs/agents/factory.yml` (`/setup-factory` asks for it) to connect a project to a hosted instance; each developer then installs the `factorydeck` CLI, logs in and installs its hooks, with [the CLI's commands](https://github.com/CGSeb/factorydeck/blob/main/docs/product/cli.md).
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/CGSeb/factorydeck/raw/main/docs/assets/screenshots/issue-dark.png" />
   <img src="https://github.com/CGSeb/factorydeck/raw/main/docs/assets/screenshots/issue-light.png" alt="FactoryDeck issue page: how an issue got merged, from the builder through a refused review, a rework and a second review to the shipper" />

@@ -26,6 +26,19 @@
         "name": { "$ref": "#/$defs/nonEmpty", "description": "Display name; the root folder name when absent." }
       }
     },
+    "dashboard": {
+      "description": "Optional. The FactoryDeck instance the factorydeck CLI sends this project's sessions to.",
+      "type": "object",
+      "required": ["url"],
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://[^\\s/?#@]+([/?#]\\S*)?$",
+          "description": "The address of the instance. The CLI uses only its origin: the host in lower case; the default port, the path, the query and a trailing / are dropped."
+        }
+      }
+    },
     "repository": {
       "type": "object",
       "required": ["git_host", "git_host_commands", "main_branch", "merge_method"],

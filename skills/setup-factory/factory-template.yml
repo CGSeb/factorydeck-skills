@@ -15,6 +15,11 @@ version: 2
 # project:
 #   name: "<Project name>"
 
+# Optional. The FactoryDeck instance this project's sessions are sent to by the factorydeck CLI
+# (factorydeck push); without it, the CLI sends nothing for this project.
+# dashboard:
+#   url: "<https://deck.example.com>"
+
 repository:
   git_host: <github | gitlab>
   # Path of the file that holds the exact CLI command of each operation the skills name in bold.
