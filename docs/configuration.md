@@ -4,6 +4,13 @@ Nothing about your project is hard-coded. `docs/agents/factory.yml` holds every 
 
 The optional `project.name` is the name tools such as FactoryDeck show for the project; without it, they use the name of the repository's root folder. The skills do not read it.
 
+The optional `dashboard.url` names the [FactoryDeck](https://github.com/CGSeb/factorydeck) instance this project's sessions are sent to by the `factorydeck` CLI ([its commands](https://github.com/CGSeb/factorydeck/blob/main/docs/product/cli.md)); without it, the CLI sends nothing for this project. It is an `http://` or `https://` address without user name or password, of which the CLI uses only the origin: `https://Deck.example.com/team/` means `https://deck.example.com`. It is committed with the repository, so a developer who clones a configured project has nothing to set in it: only the CLI is set up on each machine. `setup-factory` asks for it and offers that setup; no other skill reads it.
+
+```yaml
+dashboard:
+  url: "https://deck.example.com"
+```
+
 ## Where specs and context live
 
 A feature spec lives in one place for the whole project, set by `specs.location`:
