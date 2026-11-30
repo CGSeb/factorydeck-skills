@@ -35,7 +35,7 @@ Main branch protection on the git host is the guardrail every agent shares: offe
 
 ## Stop gate
 
-`hooks/before-stop.sh` (in the plugin) runs the check command before an agent stops with work that is not on the main branch yet, and sends the agent back while it fails.
+`hooks/before-stop.sh` (in the plugin) runs the check command before an agent stops with uncommitted changes or commits that no remote branch holds, and sends the agent back while it fails.
 
 - **Claude Code**: installed with the plugin; nothing to do.
 - **Agents with a stop hook of their own**: point it at the script, `sh <plugin folder>/hooks/before-stop.sh`. It reads the hook's JSON from its input when there is one, and the current directory otherwise; exit code 2 means « keep working », with the reason on standard error.
