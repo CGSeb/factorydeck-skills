@@ -43,7 +43,7 @@ An open choice is anything the spec does not settle and the builder would have t
 - **What a user sees**: wording of a key fact, units, rounding, order, limits (how many items, which ones first), empty, missing, unknown or error cases, what is shown on a small screen.
 - **What a figure means**: which records count, buckets and thresholds, deduplication, which record wins when there are several.
 - **How it behaves**: URL or command format and parameter names, what survives a reload or a restart, how it interacts with features already built, keyboard and focus.
-- **What other features must agree with**: a convention another spec or the product context already set, or one the next specs will need. Reuse a convention a spec or the product context already settled and cite it (the spec, or the source's path or URL, with the quote), instead of asking again.
+- **What other features must agree with**: a convention another spec or the product context already set, or one the next specs will need. Reuse a convention a spec or the product context already settled and cite it (the spec, or the source's path or URL, with the quote), instead of asking again. For a `cosmetic` or `visible` choice, search the main branch's code for a [precedent](#precedent) too.
 
 A spec that lacks a section of `specs.format` a build needs (the acceptance criteria at least: specs written in issues often have only a user story) is open at `behavior` level. With the person, offer to write the section from the spec's text and the answers. Before a build, name the missing section in the comment.
 
@@ -79,7 +79,19 @@ Rank each open choice by what happens if the builder gets it wrong, not by its s
 
 `behavior` and `data` choices are open: ask them, or post them before a build. `cosmetic` and `visible` choices are settled in one batch of defaults with the person (step 4), because each one the builder settles costs points of serenity; before a build, leave them to the builder, who settles and declares them.
 
-For each choice, write its level, the options you see and the one you recommend, with one line of why. Ground it in the data and the code you read, not in guesses.
+### Precedent
+
+A `cosmetic` or `visible` choice is settled by a **precedent** when the code of the main branch already does that thing for the same kind of element, in a comparable context, in exactly one way, and the choice follows that way. A precedent settles nothing else: a `behavior` or `data` choice keeps its level even when it copies existing code.
+
+- **Same kind of element**: what a user would call by the same name (a link, a button, a badge, an empty-state message, a date, a number format, a column header). **Comparable context**: the same kind of place in the product (a table cell, a card, a page header, a detail summary, a form). Reusing a shared component, class or design token the main branch already uses for that kind of element in a comparable context is a precedent.
+- **Where**: product code that reaches users, on `origin/<main>` after a fetch, where `<main>` is the main branch of `repository.main_branch`, or the batch's base when `build-feature` runs. Tests, fixtures, stories, docs and generated files never count, and neither does code the branch under review adds.
+- **Not a precedent**: when the main branch does the same thing in two ways or more in comparable contexts (two link styles in table cells), the choice stays open, with each way as an option. A spec sentence or the product context that says otherwise wins over a precedent.
+- One occurrence is enough when it is the only way: say whether you found a conflicting way, without counting occurrences.
+- Cite a precedent as its `path` and `line` on the main branch, the exact text of that line (`excerpt`), and one line on why the contexts are comparable (`context`). The line number is a pointer: the main branch moves, the excerpt is what is checked.
+
+`build-feature`'s worker, reviewer and serenity score use this definition.
+
+For each choice, write its level, the options you see and the one you recommend, with one line of why. Ground it in the data and the code you read, not in guesses. A `cosmetic` or `visible` choice a [precedent](#precedent) settles is not open: do not ask it and leave it out of the batch of defaults. With the person, write it into the rules section as `- <choice>: follows <path>:<line> (<excerpt>).`; for `write-spec`, return it as settled with that line; before a build, leave it to the builder, who follows it.
 
 Nothing open at any level: say so in one line and stop. Before a build, nothing open at `behavior` or `data` level is enough.
 
