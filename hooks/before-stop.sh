@@ -64,16 +64,28 @@ if [ -z "$dirty" ]; then
   fi
 fi
 
-key=$(printf '%s %s' "$(field session_id)" "$root" | cksum | cut -d ' ' -f 1)
+# A sub-agent shares its session id with the main agent: its agent id keeps their attempts apart.
+key=$(printf '%s %s %s' "$(field session_id)" "$(field agent_id)" "$root" | cksum | cut -d ' ' -f 1)
 state="${TMPDIR:-/tmp}/factorydeck-stop-gate-$key"
-log="$state.log"
+# One log per run: a session's main agent and its sub-agents stop at the same time, and a
+# shared log could be removed by one run while another still reports it.
+log=$(mktemp "$state.XXXXXX") 2>/dev/null || log="$state.$$.log"
+
+blocks=0
+previous=
+if [ -f "$state" ]; then
+  read -r blocks previous <"$state" || true
+fi
+case $blocks in
+  '' | *[!0-9]*) blocks=0 ;;
+esac
+[ -n "$previous" ] && rm -f "$previous"
 
 if (cd "$root" && sh -c "$check") >"$log" 2>&1; then
   rm -f "$state" "$log"
   exit 0
 fi
 
-blocks=$(cat "$state" 2>/dev/null || echo 0)
 if [ "$blocks" -ge "$MAX_BLOCKS" ]; then
   rm -f "$state"
   printf 'factorydeck stop gate: `%s` still fails after %s attempts; letting the agent stop. Log: %s\n' \
@@ -81,7 +93,7 @@ if [ "$blocks" -ge "$MAX_BLOCKS" ]; then
   exit 0
 fi
 blocks=$((blocks + 1))
-printf '%s\n' "$blocks" >"$state"
+printf '%s %s\n' "$blocks" "$log" >"$state"
 
 {
   printf 'The check command `%s` fails in %s (attempt %s of %s).\n' "$check" "$root" "$blocks" "$MAX_BLOCKS"

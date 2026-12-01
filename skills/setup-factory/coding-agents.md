@@ -27,7 +27,7 @@ Several agents with different folders: keep the skill in `.agents/skills/` and l
 
 The hard limits: an agent never reads secret files, never pushes to the main branch, never force-pushes.
 
-- **Claude Code**: in `.claude/settings.json`, merge into `permissions.deny` without removing anything: `"Read(./.env)"`, `"Read(./.env.*)"`, `"Bash(git push origin <main>)"`, `"Bash(git push --force *)"`, `"Bash(git push -f *)"`; and `"Read(./.env.example)"` into `permissions.allow` if the file exists.
+- **Claude Code**: in `.claude/settings.json`, merge into `permissions.deny` without removing anything: `"Read(./.env)"`, `"Read(./.env.local)"`, `"Read(./.env.*.local)"`, `"Read(./.env.development)"`, `"Read(./.env.production)"`, `"Read(./.env.test)"`, `"Bash(git push origin <main>)"`, `"Bash(git push --force *)"`, `"Bash(git push -f *)"`, plus a `Read` rule for each other secrets file the repository has. Never a wildcard such as `Read(./.env.*)`: a deny rule beats every allow rule, so it would also refuse the committed template (`.env.example`) agents need to read. Replace one such wildcard already there by the list above.
 - **Codex**: keep its sandbox on (`workspace-write`) and its approval policy asking before commands it does not trust. If the installed Codex supports command rules (see its documentation), forbid the same pushes there. Rely on main branch protection for the rest.
 - **GitHub Copilot and others**: use their command or tool approval settings if they have them; otherwise rely on main branch protection.
 
