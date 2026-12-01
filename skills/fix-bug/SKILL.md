@@ -66,7 +66,7 @@ As `build-feature` steps 4 to 7, with these prompts and rules:
 
   | Gate | Passes when |
   | --- | --- |
-  | One issue | the pull request closes exactly one issue, and it carries `bugs.label` |
+  | One issue | the pull request body closes exactly one issue, and it carries `bugs.label` |
   | No spec | the diff changes no spec file (`gates.sh` lists none under « specs touched » with `specs.location: repository`), and the body of the issue it closes is not ticked: a bug report has no criteria |
   | Reproduced | `reproduction.result` is `failed-on-assertion` |
   | Root cause | the pull request body has a `## Root cause` section with content, and `root_cause.verdict` is `confirmed` |

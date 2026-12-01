@@ -34,7 +34,9 @@ Issues, merge requests and CI for this repository live on GitLab. Every operatio
 - **Pull request diff**: `glab mr diff <mr>`
 - **Read pull request comments**: `glab mr view <mr> --comments`
 - **Comment on a pull request**: `glab mr note <mr> --message "$(cat <file>)"`
-- **Merge a pull request**: `glab mr merge <mr> --squash --remove-source-branch --squash-message "<title>" --sha <head sha> --yes` (without `--squash` for a merge commit, `--rebase` to rebase). GitLab refuses it if the branch moved since `<head sha>`. If the installed `glab` defaults to merging when the pipeline succeeds, turn that off with its auto-merge flag: the orchestrator merges only after its own checks.
+- **Merge a pull request**: `glab mr merge <mr> --squash --remove-source-branch --squash-message "<title>" --sha <head sha> --yes` (without `--squash` for a merge commit, `--rebase` to rebase). GitLab refuses it if the branch moved since `<head sha>`. If the installed `glab` defaults to merging when the pipeline succeeds, turn that off with its auto-merge flag: here the orchestrator merges now, after its own checks.
+- **Arm auto-merge**: `glab mr merge <mr> --auto-merge --squash --remove-source-branch --squash-message "<title>" --sha <head sha> --yes` (same method flags as above). GitLab merges it once its pipeline succeeds; with **Protect the main branch**, never before.
+- **Disarm auto-merge**: `glab api -X POST projects/:id/merge_requests/<mr>/cancel_merge_when_pipeline_succeeds`
 - **Hand a pull request to the person**: `glab mr update <mr> --assignee <person>`
 
 A merge request description containing `Closes #<n>` closes issue `<n>` when it merges into the default branch.
@@ -51,3 +53,4 @@ A merge request description containing `Closes #<n>` closes issue `<n>` when it 
 ## Main branch protection
 
 - **Protect the main branch**: `glab api -X PUT projects/:id -f only_allow_merge_if_pipeline_succeeds=true -f only_allow_merge_if_all_discussions_are_resolved=false`, and protect the branch against direct pushes: `glab api -X POST projects/:id/protected_branches -f name=<main> -f push_access_level=0 -f merge_access_level=40`. Needs the Maintainer role; both work on the free tier.
+- **Allow auto-merge**: nothing to do: GitLab lets a merge request merge when its pipeline succeeds by default.

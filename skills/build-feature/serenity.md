@@ -2,18 +2,15 @@
 
 The orchestrator decides here whether a pull request merges without a person. Two parts: **gates**, facts that each hand the pull request to a person whatever the score, and the **serenity score**, how calm you would be merging it without anyone reading it.
 
+You score a branch **before its push**, from the local branch and the reports: everything the score reads is known once the review ends. The decision travels with the shipper, which posts the breakdown and arms auto-merge, so the git host merges the pull request as soon as its CI passes, with no wait on you. What only the git host knows (CI, a head up to date with `<main>`) is enforced by its branch protection, and scored again only when something happens after the push (« After CI »).
+
 `docs/agents/factory.yml` gives `build.auto_merge`, `build.serenity_threshold`, `repository.merge_method`, `protected_paths` and `people.hand_work_to`; operations in **bold** are commands of `docs/agents/git-host.md` (on GitLab, a « pull request » is a merge request). Below, `<main>` is the batch's base (`SKILL.md`).
 
 ## 1. Gates
 
-Gather the facts in two calls, from the main checkout:
+Before the push, gather the facts of the local branch from the main checkout: `git fetch origin <main>`, then `sh <skill dir>/gates.sh <branch> <main>`: the head commit, the commits behind `<main>`, the changed lines, each spec touched with its status line and unticked boxes, the changed files under `protected_paths` (entries in prose are listed for you to check by hand), the added suppressions, and the existing files the branch modifies, deletes or renames. Read `git diff origin/<main>...<branch>` only where a fact needs a closer look: a migration among the modified files, a suppression to judge, a change other features rely on.
 
-- **Pull request facts**: open, draft, base, head commit, CI, closed issues.
-- `sh <skill dir>/gates.sh <branch> <main>`: the head commit, the commits behind `<main>`, the changed lines, each spec touched with its status line and unticked boxes, the changed files under `protected_paths` (entries in prose are listed for you to check by hand), the added suppressions, and the existing files the branch modifies, deletes or renames. Its head must be the head of **Pull request facts**: otherwise the local branch is stale, and you fetch it first.
-
-Read **Pull request diff** only where a fact needs a closer look: a migration among the modified files, a suppression to judge, a change other features rely on.
-
-Every line below that fails is a gate failure. Write each one down in plain words; do not argue any away.
+Every line below that fails is a gate failure. Write each one down in plain words; do not argue any away. The first four are **git host gates**: before the push they are not failures yet. Branch protection checks them before an armed pull request merges; when you merge yourself (« After CI »), read them from **Pull request facts**.
 
 | Gate | Passes when |
 | --- | --- |
@@ -21,14 +18,14 @@ Every line below that fails is a gate failure. Write each one down in plain word
 | Base | the pull request targets `<main>` |
 | Up to date | it is 0 commits behind `<main>` |
 | CI | CI ran on the head commit and every check passed (the passing values are in `docs/agents/git-host.md`) |
-| One issue | the pull request closes exactly one issue, and it carries the spec label |
+| One issue | the pull request body (the worker's `pr-body.md`) closes exactly one issue, and it carries the spec label |
 | One spec | the diff updates exactly one spec, whose status is now its done value with every criterion ticked. With `specs.location: issue`: the diff changes no spec file, and the body of the issue it closes (**Read an issue**) has every criterion ticked |
 | Protected paths | no changed file is under an entry of `protected_paths` in `docs/agents/factory.yml` (the feature map of the verification skill excepted) |
 | No suppression | no added line (`+` in the diff) disables a lint rule, a type check or a test: `eslint-disable`, `oxlint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `# type: ignore`, `# noqa`, `.skip(`, `.only(`, `@Disabled`, `#[ignore]` and their equivalents in the repository's languages |
 | Migrations | no existing database migration is modified, and no added migration drops, renames, truncates, deletes rows or changes a column type |
 | No open blocker | no `blocker` or `major` finding is still open after the last review |
 
-Branch protection on `<main>`, when the repository has it, enforces the CI and up-to-date gates on its own: a merge it refuses is a gate failure too.
+Branch protection on `<main>`, when the repository has it, enforces the CI and up-to-date gates on its own: a merge it refuses is a gate failure too. A branch behind `<main>` before the push is not one: the shipper rebases it first.
 
 ## 2. Score
 
@@ -45,8 +42,8 @@ Start at **100** and subtract, using the worker's reports and the reviews, read 
 | A case not seen in the real app whose tests leave a layer uncovered (`partial_proofs`, see below), once | −5 |
 | Each limit the reviewer found undeclared (`undeclared_limits`) | −10 |
 | A product context source the worker or the reviewer could not read (`unread_context`), once whatever their number; the pull request body names each one | −5 |
-| Each CI failure fixed after the pull request opened | −5 |
-| A flaky check needed a rerun | −10 |
+| Each CI failure fixed after the pull request opened (`ci_fix_rounds`) | −5 |
+| A flaky check needed a rerun (`reran` of a shipper's report) | −10 |
 | More than 2000 / 4000 changed lines, lockfiles and generated files excluded | −10 / −25 |
 | Migrations added (once, whatever the count): only new tables, columns or indexes / anything else | −5 / −10 |
 | A dependency added or upgraded that no person decided | −10 |
@@ -81,14 +78,28 @@ Each line ends with where that fact stands now: `Fixed.`, `Declared in the body.
 Dashboards read three lines of this report, so they are fixed English words whatever the language for people, each on its own line, copied exactly:
 
 - The heading: `## Serenity: <score>/100 (threshold <threshold>)`, nothing after the closing parenthesis.
-- The gates: `Gates: all passed.` when every gate of step 1 passes, otherwise `Gates: failed: <gate>, <gate>.` with the gate names of the table. A remark about a gate (a base the person chose, a closing link the git host does not record) goes on a line of its own after it, never on this line.
+- The gates: `Gates: all passed.` when every gate of step 1 checked so far passes, otherwise `Gates: failed: <gate>, <gate>.` with the gate names of the table. A remark about a gate (a base the person chose, a closing link the git host does not record, the git host gates left to branch protection) goes on a line of its own after it, never on this line.
 - The review: `Review: <n> round` or `Review: <n> rounds`, after the gates on the same line.
 
-After posting it, read the comment back and check those three lines before you merge.
+The shipper posts it and reads those three lines back; a new breakdown after CI is posted the same way, and the latest one is the one that counts.
 
-## 4. Merge or hand over
+## 4. Decide before the push
 
-- **Auto-merge on, every gate passes and the score reaches the threshold**: **Comment on a pull request** with the breakdown, then **Merge a pull request** with the configured method, the pull request's title and the head commit you scored. The git host refuses the merge if the branch moved since.
-- **Otherwise**: **Comment on a pull request** with the breakdown followed by the reasons the merge is refused (each gate failure, or the score below the threshold, or auto-merge off), then **Hand a pull request to the person**. The issue keeps the review label; the worker's worktree stays for follow-up.
+The decision ends the shipper's task (`SKILL.md` step 4b):
 
-Never merge a pull request with a failed gate, and never change the threshold, a gate or `docs/agents/factory.yml` to let one through. Run the merge as a command of its own, after reading the gates' output, never chained after the command that gathers them.
+- **« arm auto-merge »**: auto-merge is on (`build.auto_merge`), `<main>` is protected (`build.main_branch_protection`: a git host without required checks merges an armed pull request at once, before CI), every gate checked passes and the score reaches the threshold. The git host merges it with the configured method once CI passes on an up-to-date head.
+- **« wait for CI »**: the same, but `<main>` is not protected. On `green`, merge it yourself (« After CI »).
+- **« hand it to the person »**: otherwise. The breakdown is followed by the reasons the merge is refused (each gate failure, or the score below the threshold, or auto-merge off). The issue keeps the review label; the worker's worktree stays for follow-up. Its CI still runs: the person reads it with the rest.
+
+Auto-merge stays armed only on a head you scored: a rebase without conflict keeps it, since it changes no line of the branch; a fix (CI, conflict, review) is scored again before its push.
+
+## 5. After CI
+
+A shipper's `green` report without a merge, or a worker's `fixed`:
+
+- **A CI failure was fixed** (`fixed`): score again with that line, write a new `serenity-<n>.md`, and ship with « push and update » and the new decision.
+- **A check was rerun** (`reran`, the shipper disarmed auto-merge first): score again with that line and write a new `serenity-<n>.md`. **Comment on a pull request** with it, read its three lines back, then merge it as below when it still reaches the threshold, or **Hand a pull request to the person** with the reasons.
+- **Green, nothing rerun, « wait for CI »**: check the git host gates with **Pull request facts** (open, base, up to date, CI on the head you scored), then **Merge a pull request** with the configured method, the pull request's title and the head commit you scored. The git host refuses the merge if the branch moved since.
+- **Green, armed, not merged**: it is behind `<main>`; it rebases when its turn to merge comes (`SKILL.md` step 5).
+
+Never merge or arm a pull request with a failed gate, and never change the threshold, a gate or `docs/agents/factory.yml` to let one through. Run the merge as a command of its own, after reading the gates' output, never chained after the command that gathers them.

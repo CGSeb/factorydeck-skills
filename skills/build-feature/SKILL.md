@@ -81,7 +81,7 @@ A worker's context grows to hundreds of thousands of tokens, and every call it m
 - `blocked` with a `services-down` reason: step 0.
 - `blocked`: the worker has labelled and commented the issue. Tell the person, then start the next buildable issue if any.
 - `reviewable`: its work is committed on its local branch, proven and checked, **not pushed**, with its pull request body in the file its report names. Review it (step 4), unless it only added the open findings after the last review: then ship it (step 4b).
-- `fixed`: it fixed a CI failure or a failed check the shipper reported. Ship it again (step 4b), without a new review.
+- `fixed`: it fixed a CI failure or a failed check the shipper reported. Score it again (step 5) and ship it again (step 4b), without a new review.
 
 ## 4. Independent review, before any push
 
@@ -93,28 +93,32 @@ Give it nothing else: not the worker's report, not your reasoning. Note the bran
 
 A round is one review and, when it has findings, the worker's fix. **At most `build.review_rounds` rounds** (2 when the key is missing); the last is the one the cap allows, or the first with no finding.
 
-- **No finding**: ship it (step 4b).
+- **No finding**: score it (step 5), then ship it (step 4b).
 - **Findings, rounds left**: send them to the worker, verbatim. It fixes what is right, explains what it rejects, reruns the checks, commits and reports `reviewable` again. Then start a new fresh reviewer for the next round.
 - **A round after `minor` findings only** reviews the fix alone: add to the reviewer's prompt « Later round, since `<head of the previous review>`. The findings it answers: <the previous round's findings, verbatim> ». After a `blocker` or `major` finding, the next round reviews the whole branch again.
-- **Findings in the last round**: send them to the worker: it adds them to its pull request body with its position on each, changes no code, and reports `reviewable`; then ship it. A `blocker` or `major` finding still open hands the pull request to the person (step 5, score 0). `minor` findings still open only cost points.
+- **Findings in the last round**: send them to the worker: it adds them to its pull request body with its position on each, changes no code, and reports `reviewable`; then score and ship it. A `blocker` or `major` finding still open hands the pull request to the person (step 5, score 0). `minor` findings still open only cost points.
 
 ## 4b. Ship
 
-Start a fresh shipper, never the worker, on the model for shippers, in the background, with this prompt:
+A branch ships only once it is scored (step 5): the score decides the end of the shipper's task. Start a fresh shipper, never the worker, on the model for shippers, in the background, with this prompt:
 
-> Ship the branch `<branch>`, worktree `<worktree>`, for issue #<issue>. Task: <« push and open the pull request titled `<title>` » | « push and update pull request #<pr> » | « rebase, push and update pull request #<pr> »>. Read `<skill dir>/shipper.md` and follow it exactly.
+> Ship the branch `<branch>`, worktree `<worktree>`, for issue #<issue>. Task: <« push and open the pull request titled `<title>` » | « push and update pull request #<pr> » | « rebase, push and update pull request #<pr> »>, then post the score report `<serenity file>` and <« arm auto-merge with the title `<title>` » | « hand it to the person » | « wait for CI »>. Read `<skill dir>/shipper.md` and follow it exactly.
 
-The title follows `build.pull_request_title`, with the subject of the worker's main commit; with a squash merge, it becomes the commit message on `<main>`.
+The title follows `build.pull_request_title`, with the subject of the worker's main commit; with a squash merge, it becomes the commit message on `<main>`. The last part of the task is the decision of step 5.
 
-- `green`: score it (step 5). A check the shipper reran counts as flaky.
-- `ci-failed` or `check-failed`: send the failed check and the log excerpt to the worker, verbatim. It reports `fixed`; ship again.
-- `conflict`: send the conflicting files as a rebase conflict to a fresh worker, started as « Fresh agent instead of a message » of [coding-agents.md](coding-agents.md) says: a resolution needs the two diffs, not the whole build that the first worker's context re-reads at every call. It reports `reviewable`; review the resolution (one round, step 4), then ship with « push and update ».
+- `green` with `merged: true`: the git host merged it; step 6.
+- `green`, not merged: step 5, « After CI ».
+- `ci-failed` or `check-failed`: send the failed check and the log excerpt to the worker, verbatim. It reports `fixed`; score it again (step 5), then ship again.
+- `conflict`: send the conflicting files as a rebase conflict to a fresh worker, started as « Fresh agent instead of a message » of [coding-agents.md](coding-agents.md) says: a resolution needs the two diffs, not the whole build that the first worker's context re-reads at every call. It reports `reviewable`; review the resolution (one round, step 4), score it again, then ship with « push and update ».
 
-## 5. Gates, score and merge
+## 5. Score before the push, merge after CI
 
-Follow [serenity.md](serenity.md): run every gate, score the pull request, write the breakdown, then merge it or hand it to the person. Merge one pull request at a time.
+Follow [serenity.md](serenity.md).
 
-A pull request is brought up to date only when its turn to merge comes. Take the green pull requests one at a time, those that wait for no person's decision first. When the next one is behind `<main>`, start a shipper with « rebase, push and update pull request #<pr> » (step 4b) and run the gates once it reports `green`; a conflict goes through step 4b as usual. Never rebase the others meanwhile: each merge would make them stale again, and every rebase costs a shipper, a push, a CI run and a wait.
+- **Before the push**, each time a branch is about to ship (step 4b): run the gates of the local branch, score it, write the breakdown to `serenity-<n>.md` in its factory folder, and decide what the shipper does once the pull request is up: arm auto-merge, hand it to the person, or wait for CI. The decision and the file go in the shipper's task.
+- **After CI**, when a shipper reports `green` without a merge: a check it reran is flaky; score again and decide as serenity.md « After CI » says.
+
+The git host merges an armed pull request once its CI passes on a head that is up to date with `<main>`; only one can be up to date at a time, so the others wait. A pull request is brought up to date only when its turn to merge comes. Take the green pull requests one at a time, those that wait for no person's decision first. When the next one is behind `<main>`, start a shipper with « rebase, push and update pull request #<pr> » and the decision it was scored with (step 4b); a conflict goes through step 4b as usual. Never rebase the others meanwhile: each merge would make them stale again, and every rebase costs a shipper, a push, a CI run and a wait.
 
 ## 5b. Wait for a person's merge
 
