@@ -25,12 +25,25 @@ Workers, debuggers, reviewers and shippers follow these rules from their first c
 | Need | Claude Code | Codex | Without it |
 | --- | --- | --- | --- |
 | **Edit a file** | open it with the `Read` tool in this session before `Edit` or `Write`, including a file you only printed with `cat`, `sed` or `grep`, and a new file you overwrite after writing it with the shell; an `Edit` whose old and new text are equal is refused | `apply_patch` on lines you have read | the agent's edit command, on lines you have read |
-| **Wait for a long command** | as a background agent (every role here): run the command itself in the foreground with the shell tool's longest `timeout` (`600000` ms), and run it again if it times out; your turn ending is your report, so a background command, a `Monitor` or a `sleep` leaves you nothing to wait on (a `sleep` of more than a few seconds is refused anyway). As the orchestrator: `run_in_background: true`, then wait for its notification | run it in the foreground with a long enough timeout | run it in the foreground |
+| **Wait for a long command** | as a background agent (every role here): run the command itself in the foreground with the shell tool's longest `timeout` (`600000` ms), and run it again if it times out; your turn ending is your report, so a background command, a `Monitor` or a `sleep` leaves you nothing to wait on (a `sleep` of more than a few seconds is refused anyway). As the orchestrator: `run_in_background: true`, then wait for its notification (« In a non-interactive run » excepted) | run it in the foreground with a long enough timeout | run it in the foreground |
 | **Task list and summary** | none: the task-list and wrap-up tools of the desktop app (`update_plan`, `wrap_up`) are refused to sub-agents | none | none: the report is the only output |
 
 ## Fresh agent instead of a message
 
 The worktree and the pull request body file hold the worker's state. A fresh worker given « You are resuming issue #<n> in worktree `<path>`. Read `<skill dir>/worker.md`, then the pull request body at `<path to body>` and `git log origin/<main>..HEAD`, then handle this: <the message> » picks up where the last one stopped. It costs a re-read of the issue and the diff, not a rebuild.
+
+## In a non-interactive run
+
+Some runs end when your turn ends (`claude --print`, `codex exec`): a background agent's report, a `Monitor` event or a wake-up never reaches you there, and ending your turn to wait for one ends the work unfinished. You are in such a run when the prompt that started you says so, or when the person is not there and no notification can resume you. Otherwise keep the table at the top of this file.
+
+In such a run, as the orchestrator:
+
+- **Start every agent in the foreground** and wait for its result before going on. Claude Code: the `Agent` tool without `run_in_background: true` (set it to `false` where the tool starts agents in the background by default). Codex: `spawn_agent`, then `wait_agent` until it finishes. Another agent: the form of delegation that returns the result within your turn, or « Without background agents » when it has none.
+- **One issue after another:** take an issue as far as `SKILL.md` goes without a person before you start the next issue's first agent. Only the parallelism of `build.parallel_workers` is lost. Each agent is still a fresh, separate agent with its own description, so the review stays independent: it costs no points, and the score breakdown says nothing about it.
+- **A message to an agent that already reported** goes through the table's way only when the answer comes back within your turn (Codex: send it input, then `wait_agent`). Claude Code's `SendMessage` resumes the agent in the background: start a « Fresh agent instead of a message » in the foreground.
+- **Run your own long commands in the foreground** too, as the other roles do (« Wait for a long command »).
+- **Step 5b: do not watch.** End the run with step 7's report, naming the pull requests that wait for a person.
+- **Never end your turn while an agent or a command you started still runs.**
 
 ## Without background agents
 

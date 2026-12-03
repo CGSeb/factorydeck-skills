@@ -59,6 +59,8 @@ A spec with its checked line was checked with the person: start its worker. Othe
 
 ## 2. Start the workers
 
+A run that ends when your turn ends starts its agents otherwise: « In a non-interactive run » of [coding-agents.md](coding-agents.md).
+
 For each issue, create its worktree yourself, on its branch, from an up-to-date `<main>`, outside the main checkout (a sibling folder, or one git ignores):
 
 ```bash
