@@ -51,11 +51,15 @@ checks:
   stop_gate: true
   verification_skill: none
   services:
-    # Succeeds only when the shared services the checks need answer; none when there are none.
+    # Succeeds only when the shared services the checks need answer where the checks reach them
+    # (a connection to the database URL, a health URL), never by testing a container engine;
+    # fails within 5 seconds, naming the service and its host and port. none when there are none.
     check: none
-    # Starts them, from the main checkout only.
+    # Prepares the running services for the checks (migrations, seeds), from the main checkout only.
+    # Never starts the services themselves.
     start: none
-    # What the person starts by hand when the check fails. Agents never start it themselves.
+    # The service the person starts by hand when the check fails, and how it is usually started.
+    # Agents never start it themselves.
     manual_start: none
 
 specs:
