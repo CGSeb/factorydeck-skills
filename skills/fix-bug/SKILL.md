@@ -36,6 +36,8 @@ A report whose body has the checked line (`specs.format.checked_line`) was check
 
 ## 2. Start the debuggers
 
+A run that ends when your turn ends starts its agents otherwise: « In a non-interactive run » of [coding-agents.md](../build-feature/coding-agents.md).
+
 For each bug, create its worktree as in `build-feature` step 2, on a branch that follows `bugs.branch_name`, from an up-to-date `<main>`. A bug that comes back to the queue after a hand-over keeps the worktree and the branch of its last attempt: reuse them, after `git -C <worktree> rebase origin/<main>` (a conflict: remove nothing, and tell the person). Then start one background agent per bug, all together, on `agents.models.worker`, with this prompt:
 
 > You are a fix-bug debugger. Fix bug issue #<issue> (« <title> »), bug report: the body of issue #<issue>, in the worktree `<worktree path>` on branch `<branch>`; work only there. Read `<skill dir>/debugger.md` and follow it exactly; it points to `<build dir>/worker.md` for the parts it shares. The issue is already claimed. Finish with the report it describes.
