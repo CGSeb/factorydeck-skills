@@ -93,9 +93,18 @@
           "required": ["check", "start", "manual_start"],
           "additionalProperties": false,
           "properties": {
-            "check": { "$ref": "#/$defs/nonEmpty" },
-            "start": { "$ref": "#/$defs/nonEmpty" },
-            "manual_start": { "$ref": "#/$defs/nonEmpty" }
+            "check": {
+              "$ref": "#/$defs/nonEmpty",
+              "description": "Tests each service the checks need where the checks reach it (a connection to the database URL the tests read, an HTTP health URL, a host and port) and fails within 5 seconds when one does not answer, printing the service and its host and port, never a password. Never tests a container engine (docker info, podman info) or a container's state. none when the checks need no service."
+            },
+            "start": {
+              "$ref": "#/$defs/nonEmpty",
+              "description": "Prepares the running services for the checks (migrations, seeds), needing nothing but those services; run from the main checkout only. Never starts the services themselves. none when nothing does."
+            },
+            "manual_start": {
+              "$ref": "#/$defs/nonEmpty",
+              "description": "What the person starts by hand when check fails: the service and how it is usually started, such as: the PostgreSQL server of DATABASE_URL (docker compose up -d starts one). Agents never start it."
+            }
           }
         }
       }
