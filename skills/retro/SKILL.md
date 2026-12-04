@@ -36,7 +36,6 @@ The log is too big to read whole. Find the signals with `grep`, then read the li
 | What the person typed (corrections are the strongest signal) | Claude Code: lines with `"type":"user"` whose `"content"` is a string, not an array |
 | Failed tool calls | `"is_error":true`, or a non-zero exit code |
 | Calls a permission rule, a hook or the person denied | `denied`, `rejected`, `hook blocking error` |
-| The stop gate sending the agent back | `factorydeck stop gate`, `The check command` |
 | Compactions (context ran out) | `compact` |
 | Commands run again and again | `grep -o '"command":"[^"]*"' <log> \| sort \| uniq -c \| sort -rn \| head` |
 | Tools by count | `grep -o '"name":"[A-Za-z_]*"' <log> \| sort \| uniq -c \| sort -rn` |

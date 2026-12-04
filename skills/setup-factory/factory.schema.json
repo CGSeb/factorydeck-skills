@@ -82,11 +82,11 @@
     },
     "checks": {
       "type": "object",
-      "required": ["command", "stop_gate", "verification_skill", "services"],
+      "required": ["command", "verification_skill", "services"],
       "additionalProperties": false,
       "properties": {
         "command": { "$ref": "#/$defs/nonEmpty" },
-        "stop_gate": { "type": "boolean" },
+        "stop_gate": { "type": "boolean", "description": "No longer read: the stop gate was removed. Kept so that older files stay valid." },
         "verification_skill": { "$ref": "#/$defs/nonEmpty", "description": "A skill name such as verify-app, or none." },
         "services": {
           "type": "object",

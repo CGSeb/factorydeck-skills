@@ -92,6 +92,6 @@ Reproduced: failed on main
 
 - `git`.
 - **GitHub**: the [GitHub CLI](https://cli.github.com/), logged in (`gh auth login`). **GitLab**: the [GitLab CLI](https://gitlab.com/gitlab-org/cli), logged in (`glab auth login`). GitLab's blocking links between issues need Premium or Ultimate; on the free tier, dependencies live in each spec's depends-on line, which the skills read anyway.
-- A POSIX shell for the stop gate: any Linux or macOS shell, Git Bash or WSL on Windows.
+- A POSIX shell for `build-feature`'s gates: any Linux or macOS shell, Git Bash or WSL on Windows.
 
 To install the skills, see the [README](../README.md#install). For the hard limits around the agents, see [Guardrails](guardrails.md).

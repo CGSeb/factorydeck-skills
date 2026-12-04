@@ -64,8 +64,6 @@ In a Claude Code session:
 /plugin install factorydeck-skills@factorydeck
 ```
 
-The plugin also installs the stop gate (see below).
-
 </details>
 
 <details>
