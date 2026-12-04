@@ -92,6 +92,11 @@
           "type": "object",
           "required": ["check", "start", "manual_start"],
           "additionalProperties": false,
+          "if": { "required": ["stack_env"] },
+          "then": {
+            "required": ["stack"],
+            "properties": { "stack": { "not": { "const": "none" } } }
+          },
           "properties": {
             "check": {
               "$ref": "#/$defs/nonEmpty",
@@ -104,6 +109,21 @@
             "manual_start": {
               "$ref": "#/$defs/nonEmpty",
               "description": "What the person starts by hand when check fails: the service and how it is usually started, such as: the PostgreSQL server of DATABASE_URL (docker compose up -d starts one). Agents never start it."
+            },
+            "stack": {
+              "type": "string",
+              "pattern": "^(?![/~])(?!(.*/)?\\.\\.(/|$)).+$",
+              "description": "Optional. The test stack a runner starts before each job: one Compose file of this repository, as a path from its root that stays inside it (no leading / or ~, no .. segment), or none. Absent means none. check still tells whether its services answer."
+            },
+            "stack_env": {
+              "description": "Optional, only with a stack. The environment variables a runner sets from the stack for each job. In a value, only ${<service>:<container port>} is a template: it stands for 127.0.0.1:<host port> of that service's published container port (TCP, first replica). A value may hold several templates; any other ${...}, such as ${HOME}, stays as written. Values are committed: test credentials of the stack file only, never a secret.",
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^[A-Z_][A-Z0-9_]*$",
+                "not": { "enum": ["FACTORYDECK_JOB_ID", "FACTORYDECK_RUN_ID"] }
+              },
+              "additionalProperties": { "$ref": "#/$defs/nonEmpty" }
             }
           }
         }

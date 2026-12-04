@@ -11,6 +11,16 @@ dashboard:
   url: "https://deck.example.com"
 ```
 
+The optional test stack, `checks.services.stack`, names a Compose file of the repository, by its path from the root, that a FactoryDeck runner starts before each job ([how](https://github.com/CGSeb/factorydeck/blob/main/docs/runner.md)); `none` or absent, it starts nothing. `checks.services.stack_env`, allowed only with a stack, lists the variables the runner sets for the job: in a value, `${<service>:<container port>}` becomes `127.0.0.1:<host port>` of that published port. The values are committed, so they hold only the stack's test credentials. `setup-factory` proposes both and checks them; the skills never start the stack.
+
+```yaml
+checks:
+  services:
+    stack: compose.test.yaml
+    stack_env:
+      DATABASE_URL: 'postgresql://app:app@${db:5432}/app'
+```
+
 ## Where specs and context live
 
 A feature spec lives in one place for the whole project, set by `specs.location`:
