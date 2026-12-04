@@ -64,6 +64,13 @@ A criterion you could not prove stays unticked, and the spec keeps its ready sta
 
 ## 5. Commit, write the pull request body, hand over
 
+Before your first `reviewable` report, read the lines your branch adds (`git diff origin/<main>...HEAD`) once, in two passes, as the reviewer will:
+
+- **Comments**: each comment you added is one `build.code_comments` allows. Done when no other is left.
+- **Limits**: for each input, external call and wait the diff adds, name what happens on an empty, missing or malformed value, on a failure and on no answer; run each script or command your documentation gives against every form of the file or value it reads. Done when each case has a test, or a line in `scope_limits` or `partial_proofs`.
+
+A change to the code that comes out of this is followed by the check command again.
+
 Commit following `build.commit_convention` of `docs/agents/factory.yml` and the « Commits » section of `docs/agents/factory-notes.md`. **Do not push**: the orchestrator reviews your local branch first, so CI only runs on reviewed work.
 
 Write the pull request body, in the language for people, to `<factory>/pr-body.md`: `Closes #<issue>`, what changed, how each criterion was proven, where the evidence is, the product choices you made, the findings you rejected and why, the partial proofs, the scope limits and each product context source you could not read. The shipper publishes it as it is, so keep it current each time you report.

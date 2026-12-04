@@ -47,7 +47,7 @@ An open choice is anything the spec does not settle and the builder would have t
 
 A spec that lacks a section of `specs.format` a build needs (the acceptance criteria at least: specs written in issues often have only a user story) is open at `behavior` level. With the person, offer to write the section from the spec's text and the answers. Before a build, name the missing section in the comment.
 
-A spec that adds both a stored record (a table, a migration, a file format) and a screen is open at `behavior` level too: propose the split of `write-spec` step 1.
+A spec that adds both a stored record (a table, a migration, a file format) and a screen, or is too big for one pull request by the limits of `write-spec` step 1, is open at `behavior` level too: propose the split of that step.
 
 These sweeps find what a reading misses, because sample data and the happy path hide them. Run each one; a sweep that finds nothing to settle is done.
 
