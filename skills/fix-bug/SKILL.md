@@ -19,11 +19,11 @@ As `build-feature` steps 0 and 1a.
 
 ## 1. Plan the batch
 
-Clean up merged work first. If the person named bugs, take those; otherwise **List the queue** with `bugs.label` in place of the spec label: the open issues with `bugs.label` and the ready label.
+Clean up merged work first. If the person named bugs, take those; otherwise **List the queue** with `bugs.label` in place of the spec label: the open issues with `bugs.label` and the ready label. A bug in progress follows « Work in progress » of `build-feature` step 1a: resumed only in a runner, otherwise left alone and listed as « in progress elsewhere ».
 
 A bug is **fixable** when none of its blockers is open, by the rule of `build-feature` step 1 (its blocking links and its depends-on line). Take the fixable bugs **oldest first** (lowest issue number), at most `build.parallel_workers` at a time. Claim each at once: **Move an issue's labels** from `<ready>` to `<working>`.
 
-Tell the person the plan in a short table: the bugs started, the ones waiting (and on what), and the ones left for later by the cap. Nothing fixable: say why and stop.
+Tell the person the plan in a short table: the bugs started, the ones resumed (in a runner), the ones in progress elsewhere, the ones waiting (and on what), and the ones left for later by the cap. Nothing fixable: say why and stop.
 
 ## 1b. Check each bug report before fixing
 
