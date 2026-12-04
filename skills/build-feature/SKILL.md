@@ -28,25 +28,30 @@ A worker that reports `blocked` with a `services-down` reason is not a product b
 
 ## 1. Plan the batch
 
-First clean up merged work (step 1a). If the person named issues, take those. Otherwise **List the queue**.
+First clean up merged work (step 1a). If the person named issues, take those. Otherwise **List the queue**. An issue in progress (« Work in progress » of step 1a) is never claimed again: outside a runner, plan nothing for it, even when the person names it.
 
 An issue is **buildable** when none of its blockers is open: **Open blockers** for each, and read the depends-on line of each spec too. A blocker is open until its pull request is merged: an issue whose blocker is being built in this batch waits for that merge. A dependency in the spec that the git host does not record counts the same; when the git host records blocking links, tell the person it is missing.
 
 Take the buildable issues in title order, **at most `build.parallel_workers`** at a time. Claim each at once: **Move an issue's labels** from `<ready>` to `<working>`.
 
-Tell the person the plan in a short table: the issues started, the ones waiting (and on what), and the ones left for later by the cap. Nothing buildable: say why and stop.
+Tell the person the plan in a short table: the issues started, the ones resumed (in a runner), the ones in progress elsewhere, the ones waiting (and on what), and the ones left for later by the cap. Nothing buildable: say why and stop.
 
 ## 1a. Clean up merged work
 
 Before planning, and after each merge, remove what merged pull requests left. A person may have merged one handed to them since the last batch. For each worktree of `git worktree list` other than the main checkout, **Merged pull requests of a branch**:
 
-- Not merged: keep it, it may get a follow-up.
+- Not merged: keep it, it may get a follow-up. When its issue is in progress (below), leave it to « Work in progress ».
 - Merged and `git -C <path> status --short` empty: `git worktree remove <path>`, then `git branch -D <branch>`.
 - Merged but with changes: check that they hold nothing new. When `git -C <path> write-tree` names the tree of a commit of the branch (`git log --all --format='%H %T'`), they are a stale state already committed: `git worktree remove --force <path>` and delete the branch. Otherwise keep it and tell the person what it holds.
 
 Then the main checkout itself. When it is on a branch other than the main branch, that branch's pull request is merged (**Merged pull requests of a branch**) and `git status --short` is empty: `git switch <main branch> && git pull --ff-only`. Otherwise leave it as it is and tell the person what it holds.
 
 Then delete the local branches of merged pull requests that no worktree uses any more.
+
+**Work in progress.** An issue is in progress when it has the `<working>` label (**List open issues of a label**), or when a worktree or branch left from an earlier batch has commits that are not on `<main>`, a worker report (`worker-<n>.md`) in its factory folder naming the issue, and no copy on the remote (`git ls-remote --heads origin <branch>` prints nothing), hence no pull request. Who owns it depends on where you run: a FactoryDeck runner job sets `FACTORYDECK_JOB_ID` in your environment (`[ -n "$FACTORYDECK_JOB_ID" ]`).
+
+- In a runner (`FACTORYDECK_JOB_ID` set): the work is yours. Keep its worktree and branch, and go on from its last saved report as step 3 says.
+- Anywhere else (a person's own session): another session owns it, even with no agent of yours running on it. Leave its worktree, branch and labels as they are, start no worker, reviewer or shipper on it, and list it in step 1's table as « in progress elsewhere ». Issues that depend on it wait for its pull request to merge, as for any open blocker.
 
 Leave each branch's factory folder (`factory/<branch>` in the repository's shared git directory, `git rev-parse --path-format=absolute --git-common-dir`): it holds the evidence, outside any worktree and never committed. Step 7 names it. Delete a factory folder once its branch is gone from `git branch` and no file in it changed for 30 days: `find <folder> -mtime -30 | head -1` prints nothing.
 
