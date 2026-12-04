@@ -33,14 +33,6 @@ The hard limits: an agent never reads secret files, never pushes to the main bra
 
 Main branch protection on the git host is the guardrail every agent shares: offer it whatever the agents.
 
-## Stop gate
-
-`hooks/before-stop.sh` (in the plugin) runs the check command before an agent stops with uncommitted changes or commits that no remote branch holds, and sends the agent back while it fails.
-
-- **Claude Code**: installed with the plugin; nothing to do.
-- **Agents with a stop hook of their own**: point it at the script, `sh <plugin folder>/hooks/before-stop.sh`. It reads the hook's JSON from its input when there is one, and the current directory otherwise; exit code 2 means « keep working », with the reason on standard error.
-- **Others**: no gate. The worker's own steps still run the check command before each report.
-
 ## Sending sessions to FactoryDeck
 
 What the `factorydeck` CLI does for each agent, for a project with a dashboard (`setup-factory`, step 3.8):
