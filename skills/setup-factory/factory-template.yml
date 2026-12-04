@@ -61,6 +61,13 @@ checks:
     # The service the person starts by hand when the check fails, and how it is usually started.
     # Agents never start it themselves.
     manual_start: none
+    # The test stack a runner starts before each job: a Compose file of this repository, as a path
+    # from its root, or none. check above still tells whether its services answer.
+    stack: none
+    # Only with a stack: the variables a runner sets for each job, one per line, in single quotes.
+    # ${<service>:<container port>} becomes 127.0.0.1:<host port>. Committed: test credentials only.
+    # stack_env:
+    #   DATABASE_URL: 'postgresql://app:app@${db:5432}/app'
 
 specs:
   # Where a feature spec lives: repository (a file of the folder below) or issue (the body of its

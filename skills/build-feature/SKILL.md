@@ -22,6 +22,8 @@ When `checks.services.check` in `docs/agents/factory.yml` is not `none`, run it 
 - It fails: **stop here**. Claim nothing, start no agent, and tell the person in one sentence what to start by hand (`checks.services.manual_start`) and to say when it runs. Never start it yourself. When the person confirms, run this step again.
 - It succeeds: run `checks.services.start` in the main checkout, unless it is `none`, (the only place it runs), then go on.
 
+On a runner, the runner starts `checks.services.stack` before the session, with `stack_env` in its environment.
+
 A worker that reports `blocked` with a `services-down` reason is not a product block: tell the person what to restart, run this step again when they confirm, then write to that worker to resume. Start no other worker in the meantime.
 
 ## 1. Plan the batch
