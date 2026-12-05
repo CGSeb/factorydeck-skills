@@ -62,7 +62,7 @@ As `build-feature` steps 4 to 7, with these prompts and rules:
 
   > Review the local branch `<branch>`, worktree `<worktree>`, which fixes bug issue #<issue>. The spec is the bug report, the body of issue #<issue>: its expected section is the only acceptance criterion, and the reproduction test the debugger kept must assert it. Read `<skill dir>/reviewer.md` and follow it exactly; it points to `<build dir>/reviewer.md` for the parts it shares.
 
-  Findings go to the debugger, with the same rounds and rules. A `blocker` finding on reproduction means the debugger rewrites the test. Every round runs « Fails on main » of [reviewer.md](reviewer.md) again, later ones included.
+  Findings go to the debugger, with the same rounds and rules. A `blocker` finding on reproduction means the debugger rewrites the test, or, on a branch that changes no product code, gives the patch of its fix (« Fix in test code » of [reviewer.md](reviewer.md)). When the debugger answers that no patch can leave the fix out, start no round for that finding alone: it stays open, and the person decides. Every round runs « Fails on main » of [reviewer.md](reviewer.md) again, later ones included.
 - **Ship**: a fresh shipper, on `agents.models.shipper`, told to read `<build dir>/shipper.md`. The pull request title follows `bugs.pull_request_title`, with the subject of the debugger's main commit.
 - **Gates**: [serenity.md](../build-feature/serenity.md), with two gates replaced and two added for a fix, the last two read from the last review's report:
 
@@ -73,7 +73,7 @@ As `build-feature` steps 4 to 7, with these prompts and rules:
   | Reproduced | `reproduction.result` is `failed-on-assertion` |
   | Root cause | the pull request body has a `## Root cause` section with content, and `root_cause.verdict` is `confirmed` |
 
-  A failed gate refuses the merge and hands the pull request to the person, like every gate of serenity.md, with the gate's name and the reviewer's reason (the result and its excerpt, or the verdict and its `why`) among the reasons. Every other gate and every line of the score stays as in serenity.md.
+  A failed gate refuses the merge and hands the pull request to the person, like every gate of serenity.md, with the gate's name and the reviewer's reason (the result, its excerpt and its `why`, or the verdict and its `why`) among the reasons. Every other gate and every line of the score stays as in serenity.md.
 - **Serenity report**: the breakdown of serenity.md, with two more lines right after its `Review:` line, each on its own line:
 
   ```markdown
@@ -86,6 +86,8 @@ As `build-feature` steps 4 to 7, with these prompts and rules:
   - `Reproduced: ` then, from `reproduction.result`: `failed on main` (`failed-on-assertion`), `passed on main` (`passed`), `did not run on main` (`failed-to-run`) or `no test` (`no-test`).
 
   These words are fixed: FactoryDeck matches `Root cause:`, `Reproduced:` and the four values exactly. Only `fix-bug` writes them; every other line keeps serenity.md's format, and `build-feature`'s reports do not change.
+
+  With `reproduction.method` `without-fix`, add a line of its own after these two, in `people.language`: the fix is in test code, and its test failed on main's code with the fix left out.
 - **Plan again** (`build-feature` step 6) means step 1 of this file.
 - **Finish** (`build-feature` step 7): the table names, for each bug, its pull request, score and outcome, or the reason and the questions it waits on, and its factory folder.
 
