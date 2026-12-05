@@ -8,7 +8,7 @@ Every round runs every check below, later ones included: a later round that othe
 
 ## Fails on main
 
-The fix is trusted only if its test reaches the bug through code that already exists on `<main>`, and fails there for the reported reason.
+The fix is trusted only if its test reaches the bug through code that already exists on `<main>`, and fails there for the reported reason. A fix in test code travels with its test: « Fix in test code » below proves it.
 
 1. List the test files the branch adds or changes: `git diff --name-only --diff-filter=AM origin/<main>...<branch>`, kept to test files by the repository's conventions. None: the result is `no-test`; skip to step 5.
 2. Make the temporary worktree, outside the main checkout and the branch's worktree (a new folder of the system's temporary directory):
@@ -22,7 +22,7 @@ The fix is trusted only if its test reaches the bug through code that already ex
    ```
 
    It now holds `<main>`'s code with only the branch's test files.
-3. Install what the tests need the way `docs/agents/factory-notes.md` says, then run those test files with the narrowest test command it gives, else the check command, from `<tmp>`, sending all output to `<factory>/repro-main.log`. When the narrowest command cannot run a single file, run the check command and judge from its output which of the branch's tests failed and why.
+3. Install what the tests need the way `docs/agents/factory-notes.md` says, then run those test files with the narrowest test command it gives, else the check command, from `<tmp>`, sending all output to `<factory>/repro-main.log`. When the narrowest command cannot run a single file, run the check command and judge from its output which of the branch's tests failed and why. When they all pass and the branch changes no product code, follow « Fix in test code » before step 4.
 4. Remove the worktree, whatever happened: `git worktree remove --force <tmp>`. `git worktree list` no longer shows it.
 5. Read the end of `repro-main.log` and give one result:
    - `failed-on-assertion`: at least one of those tests fails on an assertion about the expected behaviour of the report;
@@ -30,7 +30,27 @@ The fix is trusted only if its test reaches the bug through code that already ex
    - `failed-to-run`: they fail before any assertion, on an import, a compile error, a missing fixture, or a function or export the fix adds;
    - `no-test`: the branch adds or changes no test.
 
-Any result other than `failed-on-assertion` is a `blocker` finding: name the result, and quote the last lines of `repro-main.log` (or « no test » for `no-test`) as its evidence. The debugger rewrites the test so that it reaches the bug through code that already exists on `<main>`.
+Any result other than `failed-on-assertion` is a `blocker` finding: name the result, and quote the last lines of `repro-main.log` (or « no test » for `no-test`) as its evidence. The debugger rewrites the test so that it reaches the bug through code that already exists on `<main>`; after « Fix in test code », the finding asks instead for what `reproduction.why` says is missing.
+
+## Fix in test code
+
+A branch **changes no product code** when every file of `git diff --name-only --no-renames origin/<main>...<branch>` is test code (tests, and the helpers, fixtures and fakes only tests load, by the repository's conventions) or documentation. Build, CI and runner configuration count as product code. For such a branch, copying its test files copies the fix too, so a first run that passes proves nothing either way: run the tests again with the fix alone left out.
+
+The debugger gives the fix as `<factory>/fix.patch`. Accept it only when all of this holds:
+
+- the defect is in test code: the code `## Root cause` names is test code of `<main>`, and the product code behaves as the report and the specs expect;
+- every hunk of the patch is part of the fix of that cause: none touches the regression test's cases or assertions, or anything they need to observe the defect;
+- reversing it only removes lines the branch added and brings back lines of `<main>`'s version of the same file.
+
+Then, in `<tmp>`:
+
+```bash
+git -C <tmp> apply -R <factory>/fix.patch
+```
+
+Read `git -C <tmp> diff origin/<main>`: the named cause reads as on `<main>`. Run the same test command again, appending its output to `repro-main.log`.
+
+The result is `failed-on-assertion`, with `"method": "without-fix"`, when this run fails on an assertion about the expected behaviour of the report. Otherwise (no patch, a patch you refuse or that does not apply, a run that passes or fails before any assertion) the result stays `passed`, and `reproduction.why` says which.
 
 ## Root cause
 
@@ -39,7 +59,7 @@ Read the `## Root cause` section of the pull request body (`<factory>/pr-body.md
 A `major` finding, and `root_cause.verdict`:
 
 - `missing`: the body has no `## Root cause` section, or it is empty;
-- `wrong`: the code it names does not exist on `<main>` or does not produce the observed behaviour, or the fix changes something other than that cause. Fixing the symptom is `wrong`: special-casing the reported input, catching and hiding the error, raising a timeout or a retry count, changing the test or its data instead of the code.
+- `wrong`: the code it names does not exist on `<main>` or does not produce the observed behaviour, or the fix changes something other than that cause. Fixing the symptom is `wrong`: special-casing the reported input, catching and hiding the error, raising a timeout or a retry count, changing the test or its data instead of the code that is wrong. When the cause is in test code, changing that code is the fix; removing or loosening an assertion, changing a correct expected value or dropping a case stays `wrong`.
 
 Otherwise the verdict is `confirmed`.
 
@@ -59,8 +79,10 @@ The block of `<build dir>/reviewer.md`, with two more keys:
 {
   "reproduction": {
     "result": "failed-on-assertion | passed | failed-to-run | no-test",
+    "method": "on-main | without-fix",
     "tests": ["<path>"],
-    "excerpt": "the last lines of repro-main.log"
+    "excerpt": "the last lines of repro-main.log",
+    "why": "with a branch that changes no product code, why the fix could not be left out or the run without it proved nothing; otherwise null"
   },
   "root_cause": {
     "verdict": "confirmed | wrong | missing",

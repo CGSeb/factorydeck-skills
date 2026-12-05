@@ -48,7 +48,7 @@ Trace the symptom back to the code that produces it: the file and the function, 
 
 ## 4. Make the smallest fix
 
-Fix the cause, not the symptom: special-casing the reported input, catching and hiding the error, raising a timeout or a retry count, or changing the test or its data are not fixes. Make the smallest change that makes the reproduction test pass. No refactoring, renaming or clean-up beyond the fix: anything else you notice goes in the pull request body under « Noticed, not changed ».
+Fix the cause, not the symptom: special-casing the reported input, catching and hiding the error, raising a timeout or a retry count, or changing the test or its data are not fixes. A defect that is itself in test code (a leaking sandbox, a hanging teardown, a flaky fixture) is fixed there, with every assertion as strict as before; never move a fix of product code into a test file. Make the smallest change that makes the reproduction test pass. No refactoring, renaming or clean-up beyond the fix: anything else you notice goes in the pull request body under « Noticed, not changed ».
 
 ## 5. Same cause elsewhere
 
@@ -59,8 +59,19 @@ Search the code for the same mistake. Fix each place where the same root cause p
 1. The reproduction test now passes. It stays as a regression test: never skipped, marked as expected to fail, or limited to one run.
 2. With a verification skill (`checks.verification_skill`): follow the report's steps in the real app through it, and keep the evidence it names.
 3. Run the end checks once, on a clean tree, as item 4 of the worker's section 4.
+4. When your branch changes no product code (« Fix in test code » of `<skill dir>/reviewer.md`), the reviewer proves the reproduction with the fix left out. Commit, then undo the fix alone by hand, keeping the regression test and what it needs; run that test and see it fail on its assertion. Save the fix and restore the tree:
 
-The pull request body (worker's section 5) holds `Closes #<issue>`, the `## Root cause` section, the last lines of `repro.log` that show the failure on the unchanged code (in a code block, with the file's path), the places fixed for the same cause, « Noticed, not changed », and the rest the worker's body holds. There are no criteria to tick.
+   ```bash
+   git diff -R > <factory>/fix.patch
+   ```
+
+   ```bash
+   git restore .
+   ```
+
+   Done when `git apply --check -R <factory>/fix.patch` succeeds and `git status --short` is empty. Write the patch again after every later change to the branch. When the fix cannot be left out without breaking the test before its assertion, write no patch and say why in the pull request body.
+
+The pull request body (worker's section 5) holds `Closes #<issue>`, the `## Root cause` section, the last lines of `repro.log` that show the failure on the unchanged code (in a code block, with the file's path; for a fix in test code, the failure with the fix left out), the places fixed for the same cause, « Noticed, not changed », and the rest the worker's body holds. There are no criteria to tick.
 
 ## Report
 
