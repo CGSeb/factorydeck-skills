@@ -9,7 +9,7 @@ A bug report is ready to fix when a debugger can reproduce the bug and know when
 
 `docs/agents/factory.yml` gives the bug settings (`bugs`), the depends-on and checked lines (`specs.format.depends_on_line`, `specs.format.checked_line`), the labels (`issues.labels`) and the language for people (`people.language`); operations in **bold** are commands of `docs/agents/git-host.md`, and of the tracker file `docs/agents/tracker.md` for an issue (setting `tracker.commands`; without it, [operations.md](../setup-factory/operations.md)). Without `factory.yml`, say it is missing, tell the person to run `/setup-factory`, and stop. With a `factory.yml` that has no `bugs` section, say the repository does not use bug tickets yet, tell the person to run `/setup-factory` to add them, and stop. Change nothing in either case.
 
-The report is the body of its issue, whatever `specs.location` says. Read it with **Read an issue**, and write into it with **Edit an issue body**, reading the body again right before each edit and changing only the lines you add or complete, so an edit the person made meanwhile is kept.
+The report is the body of its issue, whatever `specs.location` says. Read it with **Read an issue**, and write into it with **Edit an issue body**, reading the body again right before each edit and changing only the lines you add or complete, so an edit the person made meanwhile is kept. On Jira, a body or comment is written as Markdown in a local file, converted to ADF and checked with `adf-check.sh`, and an edit changes the ADF just read, as « Bodies » of [tracker-jira.md](../setup-factory/tracker-jira.md) says.
 
 It runs in two ways:
 

@@ -42,7 +42,7 @@ Show the person the title and the body, and let them edit both:
 Then:
 
 1. When `bugs.label` is not among the labels (**List labels**), **Create a label** for it.
-2. **Create an issue** with the title, `bugs.label` and the body.
+2. **Create an issue** with the title, `bugs.label` and the body. On Jira, a body or comment is written as Markdown in a local file, converted to ADF and checked with `adf-check.sh`, and an edit changes the ADF just read, as « Bodies » of [tracker-jira.md](../setup-factory/tracker-jira.md) says.
 3. When `issues.dependencies` is `blocking-links`, **Add a blocker** for each issue of the depends-on line.
 
 ## 5. Check it

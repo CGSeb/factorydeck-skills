@@ -74,7 +74,7 @@ For each issue, create its worktree yourself, on its branch, from an up-to-date 
 git fetch origin <main> && git worktree add -b <branch> <worktree path> origin/<main>
 ```
 
-The branch name follows `build.branch_name` (on Linear, with the key in lower case, [operations.md](../setup-factory/operations.md)). Then start one background agent per issue, all together, on the model for workers, with this prompt:
+The branch name follows `build.branch_name` (on Linear or Jira, with the key in lower case, [operations.md](../setup-factory/operations.md)). Then start one background agent per issue, all together, on the model for workers, with this prompt:
 
 > You are a build-feature worker. Build issue <reference> (« <title> »), spec: <spec>, in the worktree `<worktree path>` on branch `<branch>`; work only there. Read `<skill dir>/worker.md` and follow it exactly. The issue is already claimed. Finish with the report it describes.
 
@@ -140,7 +140,7 @@ When a pull request goes to the person (step 5) and an issue of the queue is blo
 
 ## 6. After a merge
 
-1. `git pull --ff-only` in the main checkout. A base other than the git host's default branch closes no issue on merge: **Close a delivered issue**.
+1. `git pull --ff-only` in the main checkout. A base other than the git host's default branch closes no issue on merge, and a `Closes` line never closes a ticket of a key tracker (Linear, Jira): **Close a delivered issue** after every merge there, and on GitHub or GitLab for such a base.
 2. Leave the other pull requests as they are, even though they are now behind `<main>`: each is rebased when its turn to merge comes (step 5). A pull request handed to the person is rebased once the person has decided, not before.
 3. Clean up the merged worker (step 1a).
 4. Plan again (step 1): issues unblocked by this merge can start now, within the cap.

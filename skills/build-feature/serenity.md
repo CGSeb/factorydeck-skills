@@ -18,7 +18,7 @@ Every line below that fails is a gate failure. Write each one down in plain word
 | Base | the pull request targets `<main>` |
 | Up to date | it is 0 commits behind `<main>` |
 | CI | CI ran on the head commit and every check passed (the passing values are in `docs/agents/git-host.md`) |
-| One issue | the pull request body (the worker's `pr-body.md`) closes exactly one issue, and it carries the spec label (on Linear, the issues the branch and body name by the rule of [operations.md](../setup-factory/operations.md), « Which issues a pull request names », read with **Read an issue**) |
+| One issue | the pull request body (the worker's `pr-body.md`) closes exactly one issue, and it carries the spec label (on Linear or Jira, the issues the branch and body name by the rule of [operations.md](../setup-factory/operations.md), « Which issues a pull request names », read with **Read an issue**) |
 | One spec | the diff updates exactly one spec, whose status is now its done value with every criterion ticked. With `specs.location: issue`: the diff changes no spec file, and the body of the issue it closes (**Read an issue**) has every criterion ticked |
 | Protected paths | no changed file is under an entry of `protected_paths` in `docs/agents/factory.yml` (the feature map of the verification skill excepted) |
 | No suppression | no added line (`+` in the diff) disables a lint rule, a type check or a test: `eslint-disable`, `oxlint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `# type: ignore`, `# noqa`, `.skip(`, `.only(`, `@Disabled`, `#[ignore]` and their equivalents in the repository's languages |
