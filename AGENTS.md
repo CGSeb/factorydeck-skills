@@ -4,10 +4,10 @@ A plugin of Agent Skills for running a software factory of coding agents on any 
 
 ## Rules for every change
 
-- **No dependencies.** Skills are Markdown that call `git` and the git host's CLI. A script is the last resort, and then POSIX `sh` only (no bash-isms, no `jq`, no Node or Python): it must run with `dash`.
+- **No dependencies.** Skills are Markdown that call `git` and the git host's CLI (and `curl`, for a Linear tracker only). A script is the last resort, and then POSIX `sh` only (no bash-isms, no `jq`, no Node or Python): it must run with `dash`.
 - **No project in the skills.** Never name a repository, path, label, language, stack or command of a particular project. Anything project-specific is read from `docs/agents/factory.yml`, or from `docs/agents/factory-notes.md` when it needs more than a value; a new setting goes in `skills/setup-factory/factory-template.yml` and `factory.schema.json` (or a section of `factory-notes-template.md`), and in the questions of `setup-factory`.
 - **No agent in the skills.** Write « start a background agent », not a tool name. What differs between coding agents lives in `skills/setup-factory/coding-agents.md` and `skills/build-feature/coding-agents.md`, one row per agent, with a fallback for agents not listed. Instructions files are `AGENTS.md`.
-- **No git host in the skills.** A skill names an operation in **bold** (**Open a pull request**); its command lives in both `skills/setup-factory/git-host-github.md` and `git-host-gitlab.md`. An issue operation (**Read an issue**) lives in both tracker templates, `tracker-github.md` and `tracker-gitlab.md`, with the same name. A new operation goes in both files, with the same name.
+- **No git host in the skills.** A skill names an operation in **bold** (**Open a pull request**); its command lives in both `skills/setup-factory/git-host-github.md` and `git-host-gitlab.md`. An issue operation (**Read an issue**) lives in the three tracker templates, `tracker-github.md`, `tracker-gitlab.md` and `tracker-linear.md`, with the same name. A new operation goes in both files, with the same name.
 - **One source of truth.** Each rule lives in one file; others point to it. A setting `gates.sh` reads stays a `key: value` line two spaces under its top-level section, in plain block YAML.
 - Every skill folder is listed in `.claude-plugin/plugin.json` and has `agents/openai.yaml` (Codex metadata; `allow_implicit_invocation: false` for a skill with `disable-model-invocation: true`). Bump the plugin `version` when a change should reach installed users.
 - Adapted material keeps its credit in `CREDITS.md` and in the skill.
@@ -28,7 +28,7 @@ for d in skills/*/; do [ -f "$d/SKILL.md" ] && grep -q '^name:' "$d/SKILL.md" &&
 ```
 
 ```bash
-for h in git-host tracker; do diff <(grep -o '^- \*\*[^*]*\*\*' skills/setup-factory/$h-github.md | sort) <(grep -o '^- \*\*[^*]*\*\*' skills/setup-factory/$h-gitlab.md | sort); done
+for t in gitlab linear; do diff <(grep -o '^- \*\*[^*]*\*\*' skills/setup-factory/tracker-github.md | sort) <(grep -o '^- \*\*[^*]*\*\*' skills/setup-factory/tracker-$t.md | sort); done; diff <(grep -o '^- \*\*[^*]*\*\*' skills/setup-factory/git-host-github.md | sort) <(grep -o '^- \*\*[^*]*\*\*' skills/setup-factory/git-host-gitlab.md | sort)
 ```
 
 ```bash

@@ -31,6 +31,29 @@ tracker:
   commands: docs/agents/tracker.md
 ```
 
+With `kind: linear`, the code stays on your git host and the tickets live in a Linear team:
+
+```yaml
+tracker:
+  kind: linear
+  commands: docs/agents/tracker.md
+  team: ENG
+  project: "Mobile app"      # optional
+  label: "Agents"            # optional
+  done: "Done"               # optional
+  hand_work_to: "@me"        # optional
+```
+
+- `team` (required): the team key, upper case (`ENG`).
+- `project` (optional): a Linear project name; only its tickets are read, and new tickets go in it.
+- `label` (optional): a Linear issue label name; only tickets with it are read, and new tickets get it.
+- `done` (optional): the status a delivered ticket moves to; without it, the team's first completed status (its `completed` status with the lowest position).
+- `hand_work_to` (optional): who tickets are handed to, an e-mail or `"@me"` for the user of `LINEAR_API_KEY`; `people.hand_work_to` stays the git host login for pull requests. Without it, tickets are left unassigned.
+
+With Linear, `issues.labels.ready`, `working`, `needs_spec`, `review` and `blocked` are **status names** of the team (`/setup-factory` proposes dedicated ones: « Ready for agent », « Agent working », « Agent review », « Needs spec », « Blocked »), while `issues.labels.spec` and `bugs.label` stay Linear labels. Tickets are named by their key (`ENG-123`), branches use it in lower case (`feat/eng-123-name`) and pull request bodies carry `Closes ENG-123`. `LINEAR_API_KEY` is read from your shell environment only; `curl` is required.
+
+When the project is on FactoryDeck, `tracker.team`, `tracker.project` and `tracker.label` must agree with the project's tracker there: FactoryDeck refuses a mismatch.
+
 `commands` is the file, a path from the repository root, that holds the exact command of each issue operation (**Read an issue**, **Move an issue's state**, …), like `repository.git_host_commands` for pull requests and CI. `/setup-factory` writes it from the tracker template of your git host; `kind` may differ from `repository.git_host` in the schema, but setup offers only the git host for now.
 
 A project set up before this section keeps working: without a `tracker` section, or without the file it names, the skills read the issue operations from the `## Issues` section of `docs/agents/git-host.md`. [operations.md](../skills/setup-factory/operations.md) states the rule. Re-run `/setup-factory` to move them.
@@ -105,6 +128,7 @@ Reproduced: failed on main
 ## Requirements
 
 - `git`.
+- With a Linear tracker only: `curl`, and a Linear API key in `LINEAR_API_KEY`.
 - **GitHub**: the [GitHub CLI](https://cli.github.com/), logged in (`gh auth login`). **GitLab**: the [GitLab CLI](https://gitlab.com/gitlab-org/cli), logged in (`glab auth login`). GitLab's blocking links between issues need Premium or Ultimate; on the free tier, dependencies live in each spec's depends-on line, which the skills read anyway.
 - A POSIX shell for `build-feature`'s gates: any Linux or macOS shell, Git Bash or WSL on Windows.
 

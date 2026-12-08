@@ -29,8 +29,14 @@ repository:
 
 # Where the issues live and the file that holds the exact command of each issue operation.
 tracker:
-  kind: <github | gitlab> # equal to repository.git_host
+  kind: <github | gitlab | linear> # equal to repository.git_host unless linear
   commands: docs/agents/tracker.md
+  # Linear only (kind: linear): the team key is required; the others are optional.
+  # team: ENG
+  # project: "<a Linear project name>"
+  # label: "<a Linear issue label name>"
+  # done: "<the status a delivered ticket moves to>"
+  # hand_work_to: "@me" # or the e-mail of the person's Linear account
 
 agents:
   # Coding agents that work on this repository: claude-code, codex, copilot, gemini-cli, cursor, or another name.
