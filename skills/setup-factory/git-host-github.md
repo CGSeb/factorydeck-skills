@@ -1,28 +1,12 @@
 # Git host: GitHub
 
-Issues, pull requests and CI for this repository live on GitHub. Every operation goes through the [GitHub CLI](https://cli.github.com/), `gh`, run from inside the clone: it infers the repository from `git remote`. The factorydeck skills name the operations below in **bold**; run the command written here. `/setup-factory` wrote this file and checked each command against the installed `gh`; edit it when your setup differs.
+Pull requests and CI for this repository live on GitHub; its issues live in the tracker file named by `tracker.commands` of `factory.yml` (`docs/agents/tracker.md`). Every operation goes through the [GitHub CLI](https://cli.github.com/), `gh`, run from inside the clone: it infers the repository from `git remote`. The factorydeck skills name the operations below in **bold**; run the command written here. `/setup-factory` wrote this file and checked each command against the installed `gh`; edit it when your setup differs.
 
 - CLI: `gh`
 - Repository: `<owner>/<repo>`
 - A change request is a **pull request**, numbered in the same space as issues.
 
 Pass multi-line text as a file (`--body-file <file>`); with a Windows `gh.exe` under WSL, convert the path with `wslpath -w` first.
-
-## Issues
-
-- **List the queue**: `gh issue list --label <spec> --label <ready> --state open --json number,title --jq 'sort_by(.title)'`
-- **Read an issue**: `gh issue view <n> --json number,title,body,labels,state`
-- **List open issues of a label**: `gh issue list --label <label> --state open --limit 100 --search "sort:updated-desc" --json number,title,body` (the 100 most recently updated)
-- **Open blockers**: `gh api repos/<owner>/<repo>/issues/<n>/dependencies/blocked_by --jq '[.[] | select(.state == "open") | .number]'`
-- **Add a blocker**: `gh api -X POST repos/<owner>/<repo>/issues/<n>/dependencies/blocked_by -F issue_id=<id>`, where `<id>` is the blocker's database id: `gh api repos/<owner>/<repo>/issues/<blocker> --jq .id`, not its number.
-- **Create an issue**: `gh issue create --title "<title>" --label <label> --body-file <file>`
-- **Edit an issue body**: `gh issue edit <n> --body-file <file>` (replaces the whole body: read it with **Read an issue** right before).
-- **Comment on an issue**: `gh issue comment <n> --body-file <file>`
-- **Move an issue's labels**: `gh issue edit <n> --remove-label <from> --add-label <to>`
-- **Hand an issue to the person**: `gh issue edit <n> --add-assignee <person>`
-- **Close a delivered issue**: `gh issue close <n> --reason completed --comment "Delivered by #<pr>, merged into <base>." && gh issue edit <n> --remove-label <review>`
-- **List labels**: `gh label list --limit 200`
-- **Create a label**: `gh label create <label> --description "<role>"`
 
 ## Pull requests
 
@@ -38,8 +22,6 @@ Pass multi-line text as a file (`--body-file <file>`); with a Windows `gh.exe` u
 - **Arm auto-merge**: `gh pr merge <pr> --auto --squash --delete-branch --subject "<title>" --match-head-commit <head sha>` (`--merge` or `--rebase` for the other merge methods). GitHub merges it once the required checks pass on an up-to-date head. It needs **Allow auto-merge**, and a protected main branch with required checks: without them it merges at once, before CI.
 - **Disarm auto-merge**: `gh pr merge <pr> --disable-auto`
 - **Hand a pull request to the person**: `gh pr edit <pr> --add-assignee <person>`. GitHub does not let an author request its own review; the person finds it under « Assigned to you ».
-
-A pull request body containing `Closes #<n>` closes issue `<n>` when it merges.
 
 ## CI
 

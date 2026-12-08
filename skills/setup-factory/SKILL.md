@@ -6,14 +6,14 @@ disable-model-invocation: true
 
 # Set up the factory
 
-Write `docs/agents/factory.yml`, `docs/agents/factory-notes.md` and `docs/agents/git-host.md`, the configuration every other factorydeck skill reads, from what the repository already does. This is a prompt-driven setup, not a script: explore, present what you found, confirm with the person, then write.
+Write `docs/agents/factory.yml`, `docs/agents/factory-notes.md`, `docs/agents/git-host.md` and `docs/agents/tracker.md`, the configuration every other factorydeck skill reads, from what the repository already does. This is a prompt-driven setup, not a script: explore, present what you found, confirm with the person, then write.
 
 ## 1. Explore
 
 Read what exists; assume nothing:
 
 - `git remote -v`: the git host. A `github.com` remote is GitHub; `gitlab.com` or a self-hosted GitLab is GitLab. Check that its CLI is installed and logged in: `gh auth status` or `glab auth status` (in WSL with only the Windows CLI, `gh.exe` or `glab.exe`). No remote: ask for the repository and wire it (`git remote add origin <url>`).
-- `docs/agents/factory.yml`, `docs/agents/factory-notes.md` and `docs/agents/git-host.md`: an earlier run. Start from their values and change only what the person changes. A `factory.yml` of `version: 1`: move `checks.notes`, `build.commit_notes`, `build.main_branch_protection_notes` and `reviewer_rules` to the sections of `factory-notes.md` (one bullet per reviewer rule), delete those keys and set `version: 2`. A `git-host.md` that lacks an operation of the template gets it, with its command checked as in step 3.1. A `docs/agents/factory.md` from a version before 0.4: carry its values into both files, then delete it.
+- `docs/agents/factory.yml`, `docs/agents/factory-notes.md`, `docs/agents/git-host.md` and `docs/agents/tracker.md`: an earlier run. Start from their values and change only what the person changes. A `factory.yml` of `version: 1`: move `checks.notes`, `build.commit_notes`, `build.main_branch_protection_notes` and `reviewer_rules` to the sections of `factory-notes.md` (one bullet per reviewer rule), delete those keys and set `version: 2`. A `git-host.md` that lacks an operation of the template gets it, with its command checked as in step 3.1; so does a `tracker.md` that lacks an operation of its template. A project set up before the tracker file has no `tracker.md` and no `tracker` section: step 3.1 adds both. A `docs/agents/factory.md` from a version before 0.4: carry its values into both files, then delete it.
 - `AGENTS.md`, `CLAUDE.md`, `README.md`, `CONTRIBUTING.md`: the languages used, the commit convention, the definition of done.
 - The coding agents in use: `.claude/`, `.codex/`, `.github/copilot-instructions.md`, `.cursor/`, `.gemini/`, `.agents/`, and what the instructions files mention.
 - The check command: package scripts, `Makefile`, `justfile`, CI config (`.github/workflows/`, `.gitlab-ci.yml`). Pick the one command that runs format, lint, types and tests together. None: propose the sequence CI runs.
@@ -21,7 +21,7 @@ Read what exists; assume nothing:
 - Specs written in issues: **Read an issue** on up to 5 recent issues that look like specs (those of a spec label when one exists, otherwise recent issues with acceptance criteria or a user story), and note the headings and lines they share (`### Acceptance criteria`, `**Done when**`, `Depends on:`).
 - Bug reports: **Read an issue** on up to 5 recent issues, open or closed, with the label that marks bugs (`bug`, or one that plays that role), and note the headings they share (`## Observed`, `### Steps to reproduce`).
 - Project-wide context: a product README or docs folder, links in them to a wiki or an external tool (Notion, Confluence, Google Docs), and whether the git host's wiki has pages.
-- Labels (**List labels** in the git host file you are about to pick). Reuse labels that already play a role.
+- Labels (**List labels** in the tracker template of the git host you are about to pick, [tracker-github.md](tracker-github.md) or [tracker-gitlab.md](tracker-gitlab.md)). Reuse labels that already play a role.
 - A verification skill (`verify-*` in a skills folder).
 - Lint, type, test, formatter and CI configs: they become protected paths.
 
@@ -66,20 +66,23 @@ Summarise what you found, then go through these sections in order, one section p
 
 ## 3. Write
 
-Show the person the three files complete before writing them; let them edit. Then:
+Show the person the four files complete before writing them; let them edit. Then:
 
-1. `docs/agents/git-host.md`: copy [git-host-github.md](git-host-github.md) or [git-host-gitlab.md](git-host-gitlab.md), fill the repository and the CLI's name, and **check every command against the installed CLI**: run `<cli> <command> --help` for each one and fix any flag it does not have. CLIs change; a wrong flag here breaks every build. Run the read-only ones for real (**List labels**, **List the queue**). When the CLI cannot read the repository from the clone (a Windows `gh.exe` or `glab.exe` under WSL fails with « dubious ownership » or « not a git repository »), add `--repo <owner>/<repo>` (`-R` for `glab`) to every command that does not already name it.
-2. `docs/agents/factory.yml`: from [factory-template.yml](factory-template.yml), keeping its comments and its first line (the schema link), with no `<placeholder>` left. A setting with nothing to say is `none`, `""` or `[]`. A dashboard: uncomment the `dashboard` section and set `url` to the origin, or keep an existing section as it is when the person did not change it. Check it against [factory.schema.json](factory.schema.json) when a validator is at hand (an editor with the YAML language server, `check-jsonschema`); otherwise read it against the schema yourself. Keep to plain block YAML, one key per line: `build-feature`'s gates read it with a shell parser.
+1. `docs/agents/git-host.md`: copy [git-host-github.md](git-host-github.md) or [git-host-gitlab.md](git-host-gitlab.md), fill the repository and the CLI's name, and **check every command against the installed CLI**: run `<cli> <command> --help` for each one and fix any flag it does not have. CLIs change; a wrong flag here breaks every build. Run the read-only ones for real. When the CLI cannot read the repository from the clone (a Windows `gh.exe` or `glab.exe` under WSL fails with « dubious ownership » or « not a git repository »), add `--repo <owner>/<repo>` (`-R` for `glab`) to every command that does not already name it.
+   Then `docs/agents/tracker.md`, the same way, from [tracker-github.md](tracker-github.md) or [tracker-gitlab.md](tracker-gitlab.md) (its issue operations; the tracker is the git host for now, and `--repo` follows the same WSL rule). Run **List labels** and **List the queue** for real. On a project set up before, `git-host.md` still has its `## Issues` section: copy its commands into `tracker.md` as they are (local changes such as `--repo` kept), with **Move an issue's labels** renamed **Move an issue's state**; only an operation missing there comes from the template, checked against the installed CLI. Remove the `## Issues` section of `git-host.md` only once `tracker.md` is written and each command of its **List labels** and **List the queue** exited 0. If one still fails after the fixes above, keep that section and name the failed command to the person.
+2. `docs/agents/factory.yml`: from [factory-template.yml](factory-template.yml), keeping its comments and its first line (the schema link), with no `<placeholder>` left; its `tracker` section has both keys, `kind` equal to `repository.git_host` and `commands: docs/agents/tracker.md` (a project set up before gets the section added). A setting with nothing to say is `none`, `""` or `[]`. A dashboard: uncomment the `dashboard` section and set `url` to the origin, or keep an existing section as it is when the person did not change it. Check it against [factory.schema.json](factory.schema.json) when a validator is at hand (an editor with the YAML language server, `check-jsonschema`); otherwise read it against the schema yourself. Keep to plain block YAML, one key per line: `build-feature`'s gates read it with a shell parser.
 3. `docs/agents/factory-notes.md`: from [factory-notes-template.md](factory-notes-template.md), keeping its headings, with « None. » under a section with nothing to say.
-4. Create the missing labels (**Create a label**), the bug label included.
+4. Create the missing labels (**Create a label**, from `tracker.md`), the bug label included.
 5. The instructions file, the project skills folder, the guardrails and the subagent settings for each agent in use: follow [coding-agents.md](coding-agents.md).
 6. Add this pointer to the instructions file:
 
    ```markdown
    ## Agent workflow
 
-   Specs, labels, checks, models and merge policy for agents: `docs/agents/factory.yml`; notes on checks and commits, and the rules for the reviewer: `docs/agents/factory-notes.md`. Git host commands: `docs/agents/git-host.md`.
+   Specs, labels, checks, models and merge policy for agents: `docs/agents/factory.yml`; notes on checks and commits, and the rules for the reviewer: `docs/agents/factory-notes.md`. Git host commands: `docs/agents/git-host.md`. Issue commands: `docs/agents/tracker.md`.
    ```
+
+   A later run adds `Issue commands: docs/agents/tracker.md.` to an existing pointer that lacks it.
 
    This pointer is the only mention of specs and product context in the instructions file.
 
@@ -97,4 +100,4 @@ Show the person the three files complete before writing them; let them edit. The
    - When the hooks take effect, as [coding-agents.md](coding-agents.md) says: for one that only a new session loads, say the sessions are sent `from your next session`.
    - Last: `Once docs/agents/factory.yml is committed and merged, developers who clone the project only run: npm install -g factorydeck, factorydeck login <origin>, factorydeck hooks install.`
 
-Done when no file has a placeholder, every command in `docs/agents/git-host.md` matches the installed CLI's help, every label exists on the git host, the check command passes on the main branch (run it once), and, with a dashboard, the CLI commands run or printed. Tell the person what was written, and that `/write-spec` starts the first spec.
+Done when no file has a placeholder, every command in `docs/agents/git-host.md` and `docs/agents/tracker.md` matches the installed CLI's help, every label exists on the git host, the check command passes on the main branch (run it once), and, with a dashboard, the CLI commands run or printed. Tell the person what was written, and that `/write-spec` starts the first spec.

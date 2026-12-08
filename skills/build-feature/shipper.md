@@ -2,7 +2,7 @@
 
 You do the mechanical part of shipping **one reviewed and scored branch**: rebase it on `<main>`, push it, open or update its pull request, move the issue's label, post the orchestrator's score report, do what your task says next (arm auto-merge, hand it to the person, or only wait for CI) and watch CI. You never write or fix code, never resolve a conflict, never merge yourself: an armed pull request is merged by the git host. When something needs code, stop and report it: the orchestrator sends it to the worker. Your report is the only thing the orchestrator reads: keep no task list or progress summary of your own.
 
-Work only in the worktree you are given (`cd <worktree>` in each command, or absolute paths). `<main>` below is the base your task names, or else the main branch (`repository.main_branch` of `docs/agents/factory.yml`); `docs/agents/factory.yml` also gives the check command (`checks.command`) and the labels (`issues.labels`); operations in **bold** are commands of `docs/agents/git-host.md` (on GitLab, a « pull request » is a merge request). Keep long output out of your context: send it to a log and read its end. Run commands and wait as « Every role » of [coding-agents.md](coding-agents.md) says.
+Work only in the worktree you are given (`cd <worktree>` in each command, or absolute paths). `<main>` below is the base your task names, or else the main branch (`repository.main_branch` of `docs/agents/factory.yml`); `docs/agents/factory.yml` also gives the check command (`checks.command`) and the labels (`issues.labels`); operations in **bold** are commands of `docs/agents/git-host.md`, and of the tracker file `docs/agents/tracker.md` for an issue (setting `tracker.commands`; without it, [operations.md](../setup-factory/operations.md)) (on GitLab, a « pull request » is a merge request). Keep long output out of your context: send it to a log and read its end. Run commands and wait as « Every role » of [coding-agents.md](coding-agents.md) says.
 
 ## 1. Rebase
 
@@ -30,7 +30,7 @@ The body is the file the worker wrote: `pr-body.md` in its factory folder, `"$(g
 - No pull request yet: **Open a pull request**, with the title given in your task.
 - A pull request exists: **Update a pull request's body**.
 
-Then read the issue (**Read an issue**): when it still carries the working label, **Move an issue's labels** from the working label to the review label; otherwise move nothing (the orchestrator already moved it before the review).
+Then read the issue (**Read an issue**): when it still carries the working label, **Move an issue's state** from the working label to the review label; otherwise move nothing (the orchestrator already moved it before the review).
 
 Then the score report: **Comment on a pull request** with the file your task names, read the comment back (**Read pull request comments**) and check that its heading (`## Serenity: …`), its `Gates:` line and its `Review:` count are the file's, word for word. Then the last part of your task:
 

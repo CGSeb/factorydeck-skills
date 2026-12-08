@@ -7,13 +7,13 @@ description: "Build features from their issues (GitHub or GitLab) with a team of
 
 You are the **orchestrator**. You never write feature code: you plan, start one worker per issue, have what they deliver reviewed, score it and merge it or hand it to a person. Workers follow [worker.md](worker.md); reviewers follow [reviewer.md](reviewer.md); shippers follow [shipper.md](shipper.md); each role runs on its model of `docs/agents/factory.yml`; the gates and the score are in [serenity.md](serenity.md). How to start and talk to those agents in your coding agent is in [coding-agents.md](coding-agents.md).
 
-`docs/agents/factory.yml` gives the labels (`issues.labels`), the checks and services (`checks`), the models of each role (`agents.models`), the conventions and the merge policy (`build`); operations in **bold** are commands of `docs/agents/git-host.md` (on GitLab, a « pull request » is a merge request). They should exist; if not, tell the person to run `/setup-factory` and stop. Below, `<main>` is the batch's base and a label in angle brackets (`<ready>`) the label of that role. The base is the main branch, unless the person names an integration branch for the batch (a milestone's branch): then end every agent prompt with « This batch targets `<base>`: wherever your role file says `<main>`, use `<base>`. » and pass it to `gates.sh`. Stay on an up-to-date main branch in the main checkout, and never edit files there.
+`docs/agents/factory.yml` gives the labels (`issues.labels`), the checks and services (`checks`), the models of each role (`agents.models`), the conventions and the merge policy (`build`); operations in **bold** are commands of `docs/agents/git-host.md`, and of the tracker file `docs/agents/tracker.md` for an issue (setting `tracker.commands`; without it, [operations.md](../setup-factory/operations.md)) (on GitLab, a « pull request » is a merge request). They should exist; if not, tell the person to run `/setup-factory` and stop. Below, `<main>` is the batch's base and a label in angle brackets (`<ready>`) the label of that role. The base is the main branch, unless the person names an integration branch for the batch (a milestone's branch): then end every agent prompt with « This batch targets `<base>`: wherever your role file says `<main>`, use `<base>`. » and pass it to `gates.sh`. Stay on an up-to-date main branch in the main checkout, and never edit files there.
 
 `<skill dir>` is the folder of this file: give it to every agent you start, so it can read its role file.
 
-`<spec>` below is where the issue's spec lives, by `specs.location`: the spec file's path (`repository`, or no `location`), linked from the issue body; or `the body of issue #<issue>` (`issue`), read with **Read an issue**. With `issue`, the depends-on line of the issue body names issues (`#12`); a missing one reads as « none ».
+`<spec>` below is where the issue's spec lives, by `specs.location`: the spec file's path (`repository`, or no `location`), linked from the issue body; or `the body of issue <reference>` (`issue`), read with **Read an issue**. With `issue`, the depends-on line of the issue body names issues by their reference (`#12` on GitHub or GitLab); a missing one reads as « none ».
 
-Give every agent you start a short description that names its role and its issue as `#<issue>`, and nothing else: `check-spec #<issue>`, `Worker for #<issue>`, `Review #<issue>` (every round), `Ship #<issue>`. Coding agents record that description with the agent's transcript; FactoryDeck reads its role and its issue there, and the branch an agent records is the one it was started from (`<main>`), not its worktree's. Write no `Work item:` line yourself while agents run: your own work is shared among their issues.
+Give every agent you start a short description that names its role and its issue as `<reference>`, and nothing else: `check-spec <reference>`, `Worker for <reference>`, `Review <reference>` (every round), `Ship <reference>`. Coding agents record that description with the agent's transcript; FactoryDeck reads its role and its issue there, and the branch an agent records is the one it was started from (`<main>`), not its worktree's. Write no `Work item:` line yourself while agents run: your own work is shared among their issues.
 
 ## 0. Check the machine
 
@@ -32,7 +32,7 @@ First clean up merged work (step 1a). If the person named issues, take those. Ot
 
 An issue is **buildable** when none of its blockers is open: **Open blockers** for each, and read the depends-on line of each spec too. A blocker is open until its pull request is merged: an issue whose blocker is being built in this batch waits for that merge. A dependency in the spec that the git host does not record counts the same; when the git host records blocking links, tell the person it is missing.
 
-Take the buildable issues in title order, **at most `build.parallel_workers`** at a time. Claim each at once: **Move an issue's labels** from `<ready>` to `<working>`.
+Take the buildable issues in title order, **at most `build.parallel_workers`** at a time. Claim each at once: **Move an issue's state** from `<ready>` to `<working>`.
 
 Tell the person the plan in a short table: the issues started, the ones resumed (in a runner), the ones in progress elsewhere, the ones waiting (and on what), and the ones left for later by the cap. Nothing buildable: say why and stop.
 
@@ -59,7 +59,7 @@ Leave each branch's factory folder (`factory/<branch>` in the repository's share
 
 A spec with its checked line was checked with the person: start its worker. Otherwise check it first, on the model for spec checks, so that the questions do not depend on the builder's model: one background agent per issue, all started together, with this prompt:
 
-> Check the spec, <spec>, of issue #<issue>. Run the `check-spec` skill on it in its « Before a build » mode: the person is not there.
+> Check the spec, <spec>, of issue <reference>. Run the `check-spec` skill on it in its « Before a build » mode: the person is not there.
 
 - `open: none`: start the worker (step 2).
 - Questions posted: the issue now waits for the person. Tell the person which questions wait, and take the next buildable issue if any. The issue returns to the queue when the person puts the ready label back.
@@ -76,7 +76,7 @@ git fetch origin <main> && git worktree add -b <branch> <worktree path> origin/<
 
 The branch name follows `build.branch_name`. Then start one background agent per issue, all together, on the model for workers, with this prompt:
 
-> You are a build-feature worker. Build issue #<issue> (« <title> »), spec: <spec>, in the worktree `<worktree path>` on branch `<branch>`; work only there. Read `<skill dir>/worker.md` and follow it exactly. The issue is already claimed. Finish with the report it describes.
+> You are a build-feature worker. Build issue <reference> (« <title> »), spec: <spec>, in the worktree `<worktree path>` on branch `<branch>`; work only there. Read `<skill dir>/worker.md` and follow it exactly. The issue is already claimed. Finish with the report it describes.
 
 Keep each worker's id with its issue, its worktree and its branch: you will send it review findings, CI failures and rebase conflicts. While workers run, do not poll them; wait for their reports.
 
@@ -94,9 +94,9 @@ A worker's context grows to hundreds of thousands of tokens, and every call it m
 
 ## 4. Independent review, before any push
 
-The review runs locally, so CI only runs on work that passed it. Right before starting a reviewer, read the issue (**Read an issue**): when it carries the working label, **Move an issue's labels** from the working label to the review label; otherwise move nothing. Later rounds, the worker's fixes, a `ci-failed` or `check-failed` fix and a conflict resolution therefore leave the review label in place. A failed move delays nothing: start the reviewer anyway, the shipper moves the label if it is still the working one. Then start a **fresh** reviewer, never the worker, on the model for reviewers, with this prompt:
+The review runs locally, so CI only runs on work that passed it. Right before starting a reviewer, read the issue (**Read an issue**): when it carries the working label, **Move an issue's state** from the working label to the review label; otherwise move nothing. Later rounds, the worker's fixes, a `ci-failed` or `check-failed` fix and a conflict resolution therefore leave the review label in place. A failed move delays nothing: start the reviewer anyway, the shipper moves the label if it is still the working one. Then start a **fresh** reviewer, never the worker, on the model for reviewers, with this prompt:
 
-> Review the local branch `<branch>`, worktree `<worktree>`, which builds issue #<issue> (spec: <spec>). Read `<skill dir>/reviewer.md` and follow it exactly.
+> Review the local branch `<branch>`, worktree `<worktree>`, which builds issue <reference> (spec: <spec>). Read `<skill dir>/reviewer.md` and follow it exactly.
 
 Give it nothing else: not the worker's report, not your reasoning. Note the branch's head commit (`git rev-parse <branch>`) at each round: it is where the next round starts.
 
@@ -111,7 +111,7 @@ A round is one review and, when it has findings, the worker's fix. **At most `bu
 
 A branch ships only once it is scored (step 5): the score decides the end of the shipper's task. Start a fresh shipper, never the worker, on the model for shippers, in the background, with this prompt:
 
-> Ship the branch `<branch>`, worktree `<worktree>`, for issue #<issue>. Task: <« push and open the pull request titled `<title>` » | « push and update pull request #<pr> » | « rebase, push and update pull request #<pr> »>, then post the score report `<serenity file>` and <« arm auto-merge with the title `<title>` » | « hand it to the person » | « wait for CI »>. Read `<skill dir>/shipper.md` and follow it exactly.
+> Ship the branch `<branch>`, worktree `<worktree>`, for issue <reference>. Task: <« push and open the pull request titled `<title>` » | « push and update pull request #<pr> » | « rebase, push and update pull request #<pr> »>, then post the score report `<serenity file>` and <« arm auto-merge with the title `<title>` » | « hand it to the person » | « wait for CI »>. Read `<skill dir>/shipper.md` and follow it exactly.
 
 The title follows `build.pull_request_title`, with the subject of the worker's main commit; with a squash merge, it becomes the commit message on `<main>`. The last part of the task is the decision of step 5.
 

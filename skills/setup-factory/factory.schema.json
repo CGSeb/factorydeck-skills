@@ -50,6 +50,15 @@
         "merge_method": { "enum": ["squash", "merge", "rebase"] }
       }
     },
+    "tracker": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Where the issues live. Optional: without it, or without the file it names, the skills read the issue operations from the git host file (skills/setup-factory/operations.md).",
+      "properties": {
+        "kind": { "enum": ["github", "gitlab"], "description": "The issue tracker. Equal to repository.git_host when absent." },
+        "commands": { "$ref": "#/$defs/nonEmpty", "description": "Path from the repository root of the file that holds the command of each issue operation. docs/agents/tracker.md by default." }
+      }
+    },
     "agents": {
       "type": "object",
       "required": ["used", "instructions_file", "skills_folder", "models"],

@@ -7,7 +7,7 @@ description: "Check a bug report for what a debugger would have to guess: a miss
 
 A bug report is ready to fix when a debugger can reproduce the bug and know when it is fixed without guessing. This skill finds every gap, gets it filled by the person, and writes the answers into the report. It never reproduces the bug: never run the application, the tests or the checks, and never change code. Reproducing is `fix-bug`'s first step.
 
-`docs/agents/factory.yml` gives the bug settings (`bugs`), the depends-on and checked lines (`specs.format.depends_on_line`, `specs.format.checked_line`), the labels (`issues.labels`) and the language for people (`people.language`); operations in **bold** are commands of `docs/agents/git-host.md`. Without `factory.yml`, say it is missing, tell the person to run `/setup-factory`, and stop. With a `factory.yml` that has no `bugs` section, say the repository does not use bug tickets yet, tell the person to run `/setup-factory` to add them, and stop. Change nothing in either case.
+`docs/agents/factory.yml` gives the bug settings (`bugs`), the depends-on and checked lines (`specs.format.depends_on_line`, `specs.format.checked_line`), the labels (`issues.labels`) and the language for people (`people.language`); operations in **bold** are commands of `docs/agents/git-host.md`, and of the tracker file `docs/agents/tracker.md` for an issue (setting `tracker.commands`; without it, [operations.md](../setup-factory/operations.md)). Without `factory.yml`, say it is missing, tell the person to run `/setup-factory`, and stop. With a `factory.yml` that has no `bugs` section, say the repository does not use bug tickets yet, tell the person to run `/setup-factory` to add them, and stop. Change nothing in either case.
 
 The report is the body of its issue, whatever `specs.location` says. Read it with **Read an issue**, and write into it with **Edit an issue body**, reading the body again right before each edit and changing only the lines you add or complete, so an edit the person made meanwhile is kept.
 
@@ -46,18 +46,18 @@ The checked line is `specs.format.checked_line` followed by today's date (`YYYY-
 
 Ask about the gaps in `people.language`, a few at a time, recommended answer first. Write each answer into its section of the body: steps as numbered steps, the expected behaviour as what a test would check, the version as a bullet of the environment section. Keep the report's tone and language, and add no section the format does not have.
 
-A gap the person cannot fill (they do not know how to trigger the bug, or it happens only sometimes) stays open: write no checked line, say what would close it (the exact steps, the data, the version), and end with `open: <n> gaps left on #<issue>`. Otherwise write the checked line and end with `open: none`. Show the person what changed in the body.
+A gap the person cannot fill (they do not know how to trigger the bug, or it happens only sometimes) stays open: write no checked line, say what would close it (the exact steps, the data, the version), and end with `open: <n> gaps left on <reference>`. Otherwise write the checked line and end with `open: none`. Show the person what changed in the body.
 
-When the person started it on an existing issue, end your last message with `Work item: #<issue> (bug-checker)` on its own line. When `report-bug` started it, `report-bug` writes its own line instead.
+When the person started it on an existing issue, end your last message with `Work item: <reference> (bug-checker)` on its own line. When `report-bug` started it, `report-bug` writes its own line instead.
 
 ## Before a fix
 
 The person is not there and nothing has been fixed yet. Change no issue body. Write every gap in **one** comment, in `people.language`, one numbered question per gap, each with the answer you propose when you have one, then:
 
 1. **Comment on an issue** with it.
-2. **Move an issue's labels** from the working label to the needs-spec label.
+2. **Move an issue's state** from the working label to the needs-spec label.
 3. **Hand an issue to the person**.
 
 The person answers by completing the report (they can run this skill to do it), then puts the ready label back.
 
-With no gap, post nothing. End with one line: `open: none`, or `open: <n> questions posted on #<issue>`. This mode runs on the model of `agents.models.spec_check`.
+With no gap, post nothing. End with one line: `open: none`, or `open: <n> questions posted on <reference>`. This mode runs on the model of `agents.models.spec_check`.

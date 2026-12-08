@@ -27,7 +27,7 @@ Each try that does not reproduce is an attempt: keep its output in `<factory>/at
 Change no code. Move each test you wrote out of the worktree into `<factory>/attempts/`, so `git status --short` is empty, and commit nothing. Then:
 
 1. **Comment on an issue**, in `people.language`: each attempt (the test, the layer, what happened), and what you need to reproduce it: exact steps, data, a version or a configuration.
-2. **Move an issue's labels** from the working label or the review label, whichever the issue carries, to the needs-spec label.
+2. **Move an issue's state** from the working label or the review label, whichever the issue carries, to the needs-spec label.
 3. **Hand an issue to the person**.
 
 Report `needs-spec` with `"reason": "cannot-reproduce"`. The orchestrator keeps your worktree for the next attempt.
@@ -37,7 +37,7 @@ Report `needs-spec` with `"reason": "cannot-reproduce"`. The orchestrator keeps 
 Change no code. Then:
 
 1. **Comment on an issue**, in `people.language`: the sentence the observed behaviour follows, quoted exactly, with its source (a spec's issue or path, or a product context source's path or URL), and, if the person wants the behaviour changed, that `write-spec` turns it into a feature.
-2. **Move an issue's labels** from the working label or the review label, whichever the issue carries, to the needs-spec label.
+2. **Move an issue's state** from the working label or the review label, whichever the issue carries, to the needs-spec label.
 3. **Hand an issue to the person**.
 
 Report `needs-spec` with `"reason": "intended-behaviour"`. Never close the issue: the person decides.
@@ -71,7 +71,7 @@ Search the code for the same mistake. Fix each place where the same root cause p
 
    Done when `git apply --check -R <factory>/fix.patch` succeeds and `git status --short` is empty. Write the patch again after every later change to the branch. When the fix cannot be left out without breaking the test before its assertion, write no patch and say why in the pull request body.
 
-The pull request body (worker's section 5) holds `Closes #<issue>`, the `## Root cause` section, the last lines of `repro.log` that show the failure on the unchanged code (in a code block, with the file's path; for a fix in test code, the failure with the fix left out), the places fixed for the same cause, « Noticed, not changed », and the rest the worker's body holds. There are no criteria to tick.
+The pull request body (worker's section 5) holds `Closes <reference>`, the `## Root cause` section, the last lines of `repro.log` that show the failure on the unchanged code (in a code block, with the file's path; for a fix in test code, the failure with the fix left out), the places fixed for the same cause, « Noticed, not changed », and the rest the worker's body holds. There are no criteria to tick.
 
 ## Report
 

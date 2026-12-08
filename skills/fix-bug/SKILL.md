@@ -7,11 +7,11 @@ description: "Fix bugs from their bug issues (GitHub or GitLab) with a team of a
 
 You are the **orchestrator** of `build-feature`, for bug issues. You never write code: you plan, start one debugger per bug, have each fix reviewed, score it and merge it or hand it to a person. Debuggers follow [debugger.md](debugger.md); reviewers of a fix follow [reviewer.md](reviewer.md), on top of `build-feature`'s. Everything else is `build-feature`'s, read from its folder beside this one: its [SKILL.md](../build-feature/SKILL.md) for every step this file does not replace, [reviewer.md](../build-feature/reviewer.md), [shipper.md](../build-feature/shipper.md), [serenity.md](../build-feature/serenity.md) with [gates.sh](../build-feature/gates.sh), and [coding-agents.md](../build-feature/coding-agents.md) for starting and talking to agents. Read `build-feature`'s SKILL.md first: where it says worker, read debugger; where it says spec, read bug report.
 
-`docs/agents/factory.yml` gives the bug settings (`bugs`) beside everything `build-feature` reads. Without it, or with a `factory.yml` that has no `bugs` section, say what is missing, tell the person to run `/setup-factory`, and stop before claiming anything.
+`docs/agents/factory.yml` gives the bug settings (`bugs`) beside everything `build-feature` reads. Issue operations in **bold** are read from the tracker file (`tracker.commands`), as `build-feature` says ([operations.md](../setup-factory/operations.md)). Without it, or with a `factory.yml` that has no `bugs` section, say what is missing, tell the person to run `/setup-factory`, and stop before claiming anything.
 
 `<skill dir>` is the folder of this file and `<build dir>` the `build-feature` folder beside it (`<skill dir>/../build-feature`): give both to every agent you start. A bug's report is the body of its issue, whatever `specs.location` says, read with **Read an issue**. Its criterion is its expected section (`bugs.format.sections.expected`): what the fix must make true.
 
-Give every agent a short description that names its role and its issue as `#<issue>`, and nothing else: `check-bug #<issue>`, `Debug #<issue>`, `Review #<issue>` (every round), `Ship #<issue>`.
+Give every agent a short description that names its role and its issue as `<reference>`, and nothing else: `check-bug <reference>`, `Debug <reference>`, `Review <reference>` (every round), `Ship <reference>`.
 
 ## 0. Check the machine, 1a. Clean up merged work
 
@@ -21,7 +21,7 @@ As `build-feature` steps 0 and 1a.
 
 Clean up merged work first. If the person named bugs, take those; otherwise **List the queue** with `bugs.label` in place of the spec label: the open issues with `bugs.label` and the ready label. A bug in progress follows « Work in progress » of `build-feature` step 1a: resumed only in a runner, otherwise left alone and listed as « in progress elsewhere ».
 
-A bug is **fixable** when none of its blockers is open, by the rule of `build-feature` step 1 (its blocking links and its depends-on line). Take the fixable bugs **oldest first** (lowest issue number), at most `build.parallel_workers` at a time. Claim each at once: **Move an issue's labels** from `<ready>` to `<working>`.
+A bug is **fixable** when none of its blockers is open, by the rule of `build-feature` step 1 (its blocking links and its depends-on line). Take the fixable bugs **oldest first** (lowest issue number), at most `build.parallel_workers` at a time. Claim each at once: **Move an issue's state** from `<ready>` to `<working>`.
 
 Tell the person the plan in a short table: the bugs started, the ones resumed (in a runner), the ones in progress elsewhere, the ones waiting (and on what), and the ones left for later by the cap. Nothing fixable: say why and stop.
 
@@ -29,7 +29,7 @@ Tell the person the plan in a short table: the bugs started, the ones resumed (i
 
 A report whose body has the checked line (`specs.format.checked_line`) was checked with the person: start its debugger. Otherwise check it first: one background agent per bug, all started together, on `agents.models.spec_check`, with this prompt:
 
-> Check the bug report, the body of issue #<issue>. Run the `check-bug` skill on it in its « Before a fix » mode: the person is not there.
+> Check the bug report, the body of issue <reference>. Run the `check-bug` skill on it in its « Before a fix » mode: the person is not there.
 
 - `open: none`: start the debugger (step 2).
 - Questions posted: the bug now waits for the person. Tell the person which questions wait, and take the next fixable bug if any. It returns to the queue when the person puts the ready label back.
@@ -40,7 +40,7 @@ A run that ends when your turn ends starts its agents otherwise: « In a non-int
 
 For each bug, create its worktree as in `build-feature` step 2, on a branch that follows `bugs.branch_name`, from an up-to-date `<main>`. A bug that comes back to the queue after a hand-over keeps the worktree and the branch of its last attempt: reuse them, after `git -C <worktree> rebase origin/<main>` (a conflict: remove nothing, and tell the person). Then start one background agent per bug, all together, on `agents.models.worker`, with this prompt:
 
-> You are a fix-bug debugger. Fix bug issue #<issue> (« <title> »), bug report: the body of issue #<issue>, in the worktree `<worktree path>` on branch `<branch>`; work only there. Read `<skill dir>/debugger.md` and follow it exactly; it points to `<build dir>/worker.md` for the parts it shares. The issue is already claimed. Finish with the report it describes.
+> You are a fix-bug debugger. Fix bug issue <reference> (« <title> »), bug report: the body of issue <reference>, in the worktree `<worktree path>` on branch `<branch>`; work only there. Read `<skill dir>/debugger.md` and follow it exactly; it points to `<build dir>/worker.md` for the parts it shares. The issue is already claimed. Finish with the report it describes.
 
 For a bug back after a hand-over, add: « An earlier attempt left its notes in the issue's comments and in your factory folder: read them first. »
 
@@ -60,7 +60,7 @@ As `build-feature` steps 4 to 7, with these prompts and rules:
 
 - **Review**: a fresh reviewer, on `agents.models.reviewer`, with this prompt:
 
-  > Review the local branch `<branch>`, worktree `<worktree>`, which fixes bug issue #<issue>. The spec is the bug report, the body of issue #<issue>: its expected section is the only acceptance criterion, and the reproduction test the debugger kept must assert it. Read `<skill dir>/reviewer.md` and follow it exactly; it points to `<build dir>/reviewer.md` for the parts it shares.
+  > Review the local branch `<branch>`, worktree `<worktree>`, which fixes bug issue <reference>. The spec is the bug report, the body of issue <reference>: its expected section is the only acceptance criterion, and the reproduction test the debugger kept must assert it. Read `<skill dir>/reviewer.md` and follow it exactly; it points to `<build dir>/reviewer.md` for the parts it shares.
 
   Findings go to the debugger, with the same rounds and rules. A `blocker` finding on reproduction means the debugger rewrites the test, or, on a branch that changes no product code, gives the patch of its fix (« Fix in test code » of [reviewer.md](reviewer.md)). When the debugger answers that no patch can leave the fix out, start no round for that finding alone: it stays open, and the person decides. Every round runs « Fails on main » of [reviewer.md](reviewer.md) again, later ones included.
 - **Ship**: a fresh shipper, on `agents.models.shipper`, told to read `<build dir>/shipper.md`. The pull request title follows `bugs.pull_request_title`, with the subject of the debugger's main commit.
@@ -96,4 +96,4 @@ As `build-feature` steps 4 to 7, with these prompts and rules:
 - `fix-bug` takes only issues with `bugs.label`, `build-feature` only those with the spec label, and `bugs.label` never equals a label of `issues.labels`: they never take the same issue. Both may run at the same time, each within its own `build.parallel_workers` cap.
 - The rules of `build-feature` apply: never weaken a test, a rule, a gate or the threshold to merge.
 - The debugger never edits the issue body, and nobody closes a bug except the merge of its fix.
-- Without background agents, run the roles yourself as « Without background agents » of [coding-agents.md](../build-feature/coding-agents.md) says, with the role `debugger` in place of `builder`: `Work item: #<issue> (debugger)` after debugging or reworking a fix.
+- Without background agents, run the roles yourself as « Without background agents » of [coding-agents.md](../build-feature/coding-agents.md) says, with the role `debugger` in place of `builder`: `Work item: <reference> (debugger)` after debugging or reworking a fix.

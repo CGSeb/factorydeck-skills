@@ -30,7 +30,7 @@ Workers, debuggers, reviewers and shippers follow these rules from their first c
 
 ## Fresh agent instead of a message
 
-The worktree and the pull request body file hold the worker's state. A fresh worker given « You are resuming issue #<n> in worktree `<path>`. Read `<skill dir>/worker.md`, then the pull request body at `<path to body>` and `git log origin/<main>..HEAD`, then handle this: <the message> » picks up where the last one stopped. It costs a re-read of the issue and the diff, not a rebuild.
+The worktree and the pull request body file hold the worker's state. A fresh worker given « You are resuming issue <reference> in worktree `<path>`. Read `<skill dir>/worker.md`, then the pull request body at `<path to body>` and `git log origin/<main>..HEAD`, then handle this: <the message> » picks up where the last one stopped. It costs a re-read of the issue and the diff, not a rebuild.
 
 ## In a non-interactive run
 
@@ -53,6 +53,6 @@ Run the roles yourself, one issue at a time, in the order of `SKILL.md`, working
 - Read `shipper.md` and ship.
 - Score with `serenity.md`.
 
-No agent description names the issue or the role here, so end the message that finishes each role with the work item line of `write-spec` step 4: `Work item: #<issue> (builder)` after building or reworking, `(reviewer)` after each review, `(shipper)` after shipping and scoring. Each line ties the work since the previous one to that issue and role.
+No agent description names the issue or the role here, so end the message that finishes each role with the work item line of `write-spec` step 4: `Work item: <reference> (builder)` after building or reworking, `(reviewer)` after each review, `(shipper)` after shipping and scoring. Each line ties the work since the previous one to that issue and role.
 
 Never skip the review or the gates because the roles share one agent.

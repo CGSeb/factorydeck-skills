@@ -22,10 +22,15 @@ version: 2
 
 repository:
   git_host: <github | gitlab>
-  # Path of the file that holds the exact CLI command of each operation the skills name in bold.
+  # Path of the file that holds the exact CLI command of each pull request, CI and wiki operation the skills name in bold.
   git_host_commands: docs/agents/git-host.md
   main_branch: main
   merge_method: squash # squash | merge | rebase
+
+# Where the issues live and the file that holds the exact command of each issue operation.
+tracker:
+  kind: <github | gitlab> # equal to repository.git_host
+  commands: docs/agents/tracker.md
 
 agents:
   # Coding agents that work on this repository: claude-code, codex, copilot, gemini-cli, cursor, or another name.
