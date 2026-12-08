@@ -9,7 +9,7 @@
 | **Wait for a report** | you are notified when one finishes; never poll | `wait_agent` | — |
 | **Write to an agent that already reported** | `SendMessage` with its id | send it input if the installed Codex can; otherwise the fallback | Start a fresh agent with the same role, worktree and the message (see below) |
 | **Wait for an external change** (step 5b: a pull request a person merges) | `Monitor` with a loop that exits when the change happens, or a scheduled wake-up when Monitor is missing; you are notified, never poll yourself | a background shell loop it is told about when it exits, if the installed Codex has one | Tell the person « say when #<pr> is merged », and resume at step 5b when they do |
-| **Start an agent on the model of its role** (`agents.models` of `docs/agents/factory.yml`) | the `model` parameter of `Agent` | the model option of `spawn_agent`, if the installed Codex has one | The session's model |
+| **Start an agent on the model of its role** (`agents.models` of `docs/agents/factory.yml`, or the issue's model label for a worker, a debugger and a reviewer: « Model labels » of `SKILL.md`) | the `model` parameter of `Agent` | the model option of `spawn_agent`, if the installed Codex has one | The session's model |
 
 Other agents (GitHub Copilot, Gemini CLI, Cursor, …): use their subagent or delegation feature when it can run a prompt in a given directory and return its final message; otherwise use the fallbacks.
 
@@ -30,7 +30,7 @@ Workers, debuggers, reviewers and shippers follow these rules from their first c
 
 ## Fresh agent instead of a message
 
-The worktree and the pull request body file hold the worker's state. A fresh worker given « You are resuming issue <reference> in worktree `<path>`. Read `<skill dir>/worker.md`, then the pull request body at `<path to body>` and `git log origin/<main>..HEAD`, then handle this: <the message> » picks up where the last one stopped. It costs a re-read of the issue and the diff, not a rebuild.
+The worktree and the pull request body file hold the worker's state. A fresh worker given « You are resuming issue <reference> in worktree `<path>`. Read `<skill dir>/worker.md`, then the pull request body at `<path to body>` and `git log origin/<main>..HEAD`, then handle this: <the message> » picks up where the last one stopped. It costs a re-read of the issue and the diff, not a rebuild. It starts on the model of its role, the issue's model label included (« Model labels » of `SKILL.md`).
 
 ## In a non-interactive run
 

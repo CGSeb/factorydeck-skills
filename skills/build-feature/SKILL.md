@@ -74,7 +74,7 @@ For each issue, create its worktree yourself, on its branch, from an up-to-date 
 git fetch origin <main> && git worktree add -b <branch> <worktree path> origin/<main>
 ```
 
-The branch name follows `build.branch_name` (on Linear or Jira, with the key in lower case, [operations.md](../setup-factory/operations.md)). Then start one background agent per issue, all together, on the model for workers, with this prompt:
+The branch name follows `build.branch_name` (on Linear or Jira, with the key in lower case, [operations.md](../setup-factory/operations.md)). Then start one background agent per issue, all together, on the model for workers (« Model labels »), with this prompt:
 
 > You are a build-feature worker. Build issue <reference> (« <title> »), spec: <spec>, in the worktree `<worktree path>` on branch `<branch>`; work only there. Read `<skill dir>/worker.md` and follow it exactly. The issue is already claimed. Finish with the report it describes.
 
@@ -94,7 +94,7 @@ A worker's context grows to hundreds of thousands of tokens, and every call it m
 
 ## 4. Independent review, before any push
 
-The review runs locally, so CI only runs on work that passed it. Right before starting a reviewer, read the issue (**Read an issue**): when it carries the working label, **Move an issue's state** from the working label to the review label; otherwise move nothing. Later rounds, the worker's fixes, a `ci-failed` or `check-failed` fix and a conflict resolution therefore leave the review label in place. A failed move delays nothing: start the reviewer anyway, the shipper moves the label if it is still the working one. Then start a **fresh** reviewer, never the worker, on the model for reviewers, with this prompt:
+The review runs locally, so CI only runs on work that passed it. Right before starting a reviewer, read the issue (**Read an issue**): when it carries the working label, **Move an issue's state** from the working label to the review label; otherwise move nothing. Later rounds, the worker's fixes, a `ci-failed` or `check-failed` fix and a conflict resolution therefore leave the review label in place. A failed move delays nothing: start the reviewer anyway, the shipper moves the label if it is still the working one. Then start a **fresh** reviewer, never the worker, on the model for reviewers (« Model labels »), with this prompt:
 
 > Review the local branch `<branch>`, worktree `<worktree>`, which builds issue <reference> (spec: <spec>). Read `<skill dir>/reviewer.md` and follow it exactly.
 
@@ -118,7 +118,7 @@ The title follows `build.pull_request_title`, with the subject of the worker's m
 - `green` with `merged: true`: the git host merged it; step 6.
 - `green`, not merged: step 5, « After CI ».
 - `ci-failed` or `check-failed`: send the failed check and the log excerpt to the worker, verbatim. It reports `fixed`; score it again (step 5), then ship again.
-- `conflict`: send the conflicting files as a rebase conflict to a fresh worker, started as « Fresh agent instead of a message » of [coding-agents.md](coding-agents.md) says: a resolution needs the two diffs, not the whole build that the first worker's context re-reads at every call. It reports `reviewable`; review the resolution (one round, step 4), score it again, then ship with « push and update ».
+- `conflict`: send the conflicting files as a rebase conflict to a fresh worker (on its model, « Model labels »), started as « Fresh agent instead of a message » of [coding-agents.md](coding-agents.md) says: a resolution needs the two diffs, not the whole build that the first worker's context re-reads at every call. It reports `reviewable`; review the resolution (one round, step 4), score it again, then ship with « push and update ».
 
 ## 5. Score before the push, merge after CI
 
@@ -150,6 +150,24 @@ When a pull request goes to the person (step 5) and an issue of the queue is blo
 When no worker or watch is running and nothing is buildable, report a table: issue, pull request, score, outcome (merged, waiting for a person and why, waiting for its spec and the questions asked, blocked and why), and the factory folder of each branch, which holds its evidence and its pull request body. Name first what a person should look at.
 
 If FactoryDeck tracks this repository, point the person to the batch's cost per issue and per role there.
+
+## Model labels
+
+An issue can choose the model of its worker (or debugger) and its reviewers with a **model label** such as `model:sonnet`, instead of their model in `agents.models`. The shipper (step 4b) and the spec check (step 1b) always run on their model of `agents.models`, whatever the issue's labels.
+
+- The prefix is `issues.model_label_prefix`, `model:` when absent. A model label is a label of the issue whose name starts with the prefix, compared without letter case, and that is not equal, without letter case, to a value of `issues.labels` or to `bugs.label`. The **model name** is the rest of the label, trimmed, with its letter case kept (`Model:Sonnet` gives `Sonnet`).
+- A model name is valid when it is 1 to 100 ASCII letters, digits, `.`, `-`, `_`, `:`, `/`, `[` and `]`, starting with a letter or a digit. Anything else is an invalid model label. `session-default` (any letter case) means the session's model, as in `agents.models`. The name is never checked against a list of models.
+- **Right before every start of a worker, a reviewer or a fresh worker** (step 2, step 4, the conflict of step 4b, and every « Fresh agent instead of a message » of [coding-agents.md](coding-agents.md), review findings and CI fixes included), read the issue's labels (**Read an issue**) and pick the role's model:
+  - exactly one valid model name among the model labels (labels equal without letter case count as one, the first in the order **Read an issue** gives; its spelling is kept): that name, whatever `agents.models` says for the role, `session-default` included;
+  - no model label: the role's model of `agents.models`;
+  - two or more names that differ without letter case, or an invalid model label: the role's model of `agents.models`, and tell the person in one line `Issue <reference>: <reason>; using the configured models.`, where `<reason>` is `several model labels (<label>, <label>)` or `invalid model label <label>`. The build goes on: no label moves, no comment on the issue;
+  - **Read an issue** fails: the role's model of `agents.models`, and `Issue <reference>: could not read its labels; using the configured models.` The build goes on.
+- Each warning is told once per issue per batch, and again only when the issue's set of model labels changes. An agent already running keeps its model; a label added or removed applies from the next agent started.
+- The model name is passed as written to the agent that runs you (« Start an agent on the model of its role » of [coding-agents.md](coding-agents.md)); with several agents in `agents.used`, it applies to whichever runs the batch and is never mapped per agent.
+  - When the agent cannot choose a subagent's model, or you run the roles yourself (« Without background agents »), the role runs on the session's model, and tell the person once per issue: `Issue <reference>: model label <label> not applied, this agent cannot choose a subagent's model.`
+  - When the agent refuses the name (the start call is rejected, or the agent ends on a model error before doing any work), start that role again on its model of `agents.models` and tell the person `Issue <reference>: model <name> of label <label> refused (<error>); using the configured models.` The build goes on, and the later starts of that issue in the batch use `agents.models` until its set of model labels changes.
+- The model label is not a flow label: no skill adds, removes or moves it, and it changes neither which issues are buildable nor their order. Your own model is the session's: the label does not change it.
+- Record the model of each worker, debugger and reviewer start in the branch's factory folder (`models.md`, one line per start: role, model name, label or `configured`). The score report of an issue where at least one of those roles ran on a model label carries the line of [serenity.md](serenity.md) step 3.
 
 ## Rules
 

@@ -78,6 +78,16 @@ When the project is on FactoryDeck, `tracker.team`, `tracker.project` and `track
 
 A project set up before this section keeps working: without a `tracker` section, or without the file it names, the skills read the issue operations from the `## Issues` section of `docs/agents/git-host.md`. [operations.md](../skills/setup-factory/operations.md) states the rule. Re-run `/setup-factory` to move them.
 
+## Model labels
+
+An issue can run its worker (or debugger) and its reviewers on another model than `agents.models`, with a label such as `model:sonnet`. The prefix is the optional `issues.model_label_prefix` (`model:` when absent; GitLab scoped labels such as `model::sonnet` need `model_label_prefix: "model::"`, and GitLab then keeps one label per scope). `/setup-factory` does not ask for it.
+
+- A **model label** is a label of the issue that starts with the prefix, ignoring letter case, and is not one of `issues.labels` or `bugs.label`. The **model name** is the rest of the label, trimmed (`model:sonnet` gives `sonnet`); `session-default` means the session's model.
+- It changes only the worker or debugger and the reviewers, each time one starts. The shipper and the spec check always use `agents.models`.
+- The name is passed as written to the agent's subagent call, and must be one it accepts: Claude Code's `Agent` `model` parameter takes its aliases such as `sonnet`, and a full model id may be refused, as in `agents.models`. An agent that cannot choose a subagent's model keeps the session's model.
+- With several different model labels, an invalid one, a refused name or an unreadable issue, the skills use `agents.models`, tell you in one line, and carry on. No skill adds, removes or moves a model label.
+- The score report adds a line `Model: <name> (label <label>) for <roles>.` when a model label was applied.
+
 ## Where specs and context live
 
 A feature spec lives in one place for the whole project, set by `specs.location`:

@@ -240,6 +240,7 @@
       "properties": {
         "title": { "$ref": "#/$defs/nonEmpty" },
         "dependencies": { "enum": ["blocking-links", "depends-on-line"] },
+        "model_label_prefix": { "type": "string", "pattern": "^\\S(.*\\S)?$", "description": "Optional. The prefix of the issue labels that choose the model of a worker, a debugger and the reviewers (model: when absent). Never one of issues.labels." },
         "labels": {
           "type": "object",
           "required": ["spec", "ready", "working", "needs_spec", "review", "blocked"],

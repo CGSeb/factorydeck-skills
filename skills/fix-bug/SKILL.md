@@ -38,7 +38,7 @@ A report whose body has the checked line (`specs.format.checked_line`) was check
 
 A run that ends when your turn ends starts its agents otherwise: « In a non-interactive run » of [coding-agents.md](../build-feature/coding-agents.md).
 
-For each bug, create its worktree as in `build-feature` step 2, on a branch that follows `bugs.branch_name`, from an up-to-date `<main>`. A bug that comes back to the queue after a hand-over keeps the worktree and the branch of its last attempt: reuse them, after `git -C <worktree> rebase origin/<main>` (a conflict: remove nothing, and tell the person). Then start one background agent per bug, all together, on `agents.models.worker`, with this prompt:
+For each bug, create its worktree as in `build-feature` step 2, on a branch that follows `bugs.branch_name`, from an up-to-date `<main>`. A bug that comes back to the queue after a hand-over keeps the worktree and the branch of its last attempt: reuse them, after `git -C <worktree> rebase origin/<main>` (a conflict: remove nothing, and tell the person). Then start one background agent per bug, all together, on `agents.models.worker` or the issue's model label (`build-feature`, « Model labels »), with this prompt:
 
 > You are a fix-bug debugger. Fix bug issue <reference> (« <title> »), bug report: the body of issue <reference>, in the worktree `<worktree path>` on branch `<branch>`; work only there. Read `<skill dir>/debugger.md` and follow it exactly; it points to `<build dir>/worker.md` for the parts it shares. The issue is already claimed. Finish with the report it describes.
 
@@ -58,7 +58,7 @@ Tell the person the reason and the questions that wait, keep the worktree, then 
 
 As `build-feature` steps 4 to 7, with these prompts and rules:
 
-- **Review**: a fresh reviewer, on `agents.models.reviewer`, with this prompt:
+- **Review**: a fresh reviewer, on `agents.models.reviewer` or the issue's model label (`build-feature`, « Model labels »), with this prompt:
 
   > Review the local branch `<branch>`, worktree `<worktree>`, which fixes bug issue <reference>. The spec is the bug report, the body of issue <reference>: its expected section is the only acceptance criterion, and the reproduction test the debugger kept must assert it. Read `<skill dir>/reviewer.md` and follow it exactly; it points to `<build dir>/reviewer.md` for the parts it shares.
 
@@ -88,6 +88,8 @@ As `build-feature` steps 4 to 7, with these prompts and rules:
   These words are fixed: FactoryDeck matches `Root cause:`, `Reproduced:` and the four values exactly. Only `fix-bug` writes them; every other line keeps serenity.md's format, and `build-feature`'s reports do not change.
 
   With `reproduction.method` `without-fix`, add a line of its own after these two, in `people.language`: the fix is in test code, and its test failed on main's code with the fix left out.
+
+  When a model label was applied (`build-feature`, « Model labels »), the `Model:` line of serenity.md step 3 follows, after the `Reproduced:` line and that optional line, naming `the debugger` in place of `the worker`.
 - **Plan again** (`build-feature` step 6) means step 1 of this file.
 - **Finish** (`build-feature` step 7): the table names, for each bug, its pull request, score and outcome, or the reason and the questions it waits on, and its factory folder.
 

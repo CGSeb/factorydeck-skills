@@ -69,6 +69,7 @@ Write it to a file, in the language for people, for whoever reads the pull reque
 - −10: a `behavior` choice the spec did not settle (…). Open.
 
 Gates: all passed. Review: 1 round, confidence high.
+Model: sonnet (label model:sonnet) for the worker and the reviewer.
 
 ### What you decide
 
@@ -82,6 +83,8 @@ Dashboards read three lines of this report, so they are fixed English words what
 - The heading: `## Serenity: <score>/100 (threshold <threshold>)`, nothing after the closing parenthesis.
 - The gates: `Gates: all passed.` when every gate of step 1 checked so far passes, otherwise `Gates: failed: <gate>, <gate>.` with the gate names of the table. A remark about a gate (a base the person chose, a closing link the git host does not record, the git host gates left to branch protection) goes on a line of its own after it, never on this line.
 - The review: `Review: <n> round` or `Review: <n> rounds`, after the gates on the same line.
+
+When at least one of the worker and the reviewers ran on a model label (`SKILL.md`, « Model labels »), add a line of its own after the line holding `Review:`: `Model: <name> (label <label>) for <roles>.`, where `<roles>` names only the roles that actually ran on it (`the worker and the reviewer`, `the reviewer`…); one such line per model name when the label changed during the build. It is in fixed English words, is not one of the three lines above, and is left out when no model label was applied.
 
 The shipper posts it and reads those three lines back; a new breakdown after CI is posted the same way, and the latest one is the one that counts.
 
