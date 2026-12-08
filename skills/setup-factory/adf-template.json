@@ -1,0 +1,62 @@
+{
+  "type": "doc",
+  "version": 1,
+  "content": [
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "text": "Depends on: none" },
+        { "type": "hardBreak" },
+        { "type": "text", "text": "Checked: <date>" }
+      ]
+    },
+    { "type": "heading", "attrs": { "level": 2 }, "content": [{ "type": "text", "text": "User goal" }] },
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "text": "As a " },
+        { "type": "text", "text": "<role>", "marks": [{ "type": "strong" }] },
+        { "type": "text", "text": ", I want <what> so that <why>. See " },
+        { "type": "text", "text": "the design notes", "marks": [{ "type": "link", "attrs": { "href": "https://example.com/notes" } }] },
+        { "type": "text", "text": "." }
+      ]
+    },
+    { "type": "heading", "attrs": { "level": 2 }, "content": [{ "type": "text", "text": "Acceptance criteria" }] },
+    {
+      "type": "taskList",
+      "attrs": { "localId": "l1" },
+      "content": [
+        {
+          "type": "taskItem",
+          "attrs": { "localId": "c1", "state": "TODO" },
+          "content": [
+            { "type": "text", "text": "<A testable criterion that names " },
+            { "type": "text", "text": "a_command", "marks": [{ "type": "code" }] },
+            { "type": "text", "text": ">" }
+          ]
+        },
+        {
+          "type": "taskItem",
+          "attrs": { "localId": "c2", "state": "TODO" },
+          "content": [{ "type": "text", "text": "<A second criterion>" }]
+        }
+      ]
+    },
+    { "type": "heading", "attrs": { "level": 2 }, "content": [{ "type": "text", "text": "Rules" }] },
+    {
+      "type": "bulletList",
+      "content": [
+        { "type": "listItem", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "<A rule>" }] }] }
+      ]
+    },
+    { "type": "heading", "attrs": { "level": 2 }, "content": [{ "type": "text", "text": "Expected proof" }] },
+    { "type": "paragraph", "content": [{ "type": "text", "text": "<How to show it works>" }] },
+    { "type": "heading", "attrs": { "level": 2 }, "content": [{ "type": "text", "text": "Out of scope" }] },
+    {
+      "type": "bulletList",
+      "content": [
+        { "type": "listItem", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "<What this does not do>" }] }] }
+      ]
+    }
+  ]
+}

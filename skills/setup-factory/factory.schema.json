@@ -55,17 +55,41 @@
       "additionalProperties": false,
       "description": "Where the issues live. Optional: without it, or without the file it names, the skills read the issue operations from the git host file (skills/setup-factory/operations.md).",
       "properties": {
-        "kind": { "enum": ["github", "gitlab", "linear"], "description": "The issue tracker. Equal to repository.git_host when absent. For linear, issues.labels.ready, working, needs_spec, review and blocked are workflow status names." },
+        "kind": { "enum": ["github", "gitlab", "linear", "jira"], "description": "The issue tracker. Equal to repository.git_host when absent. For linear and jira, issues.labels.ready, working, needs_spec, review and blocked are status names." },
         "commands": { "$ref": "#/$defs/nonEmpty", "description": "Path from the repository root of the file that holds the command of each issue operation. docs/agents/tracker.md by default." },
-        "team": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{0,9}$", "description": "Linear only, required: the key of the Linear team." },
+        "site": { "type": "string", "description": "Jira only, required: the site, https://<name>.atlassian.net, lower-cased." },
+        "team": { "type": "string", "description": "Linear and Jira, required: the key of the Linear team or of the Jira project." },
         "project": { "$ref": "#/$defs/nonEmpty", "description": "Linear only, optional: a Linear project name; only its tickets are read, and new tickets go in it." },
-        "label": { "$ref": "#/$defs/nonEmpty", "description": "Linear only, optional: a Linear issue label name; only tickets with it are read, and new tickets get it." },
-        "done": { "$ref": "#/$defs/nonEmpty", "description": "Linear only, optional: the status a delivered ticket moves to; else the team's first completed status." },
-        "hand_work_to": { "$ref": "#/$defs/nonEmpty", "description": "Linear only, optional: the e-mail of the person's Linear account for tickets, or \"@me\" for the user of LINEAR_API_KEY." }
+        "issue_type": { "$ref": "#/$defs/nonEmpty", "description": "Jira only, optional: the issue type of new tickets, Task when absent." },
+        "label": { "$ref": "#/$defs/nonEmpty", "description": "Linear and Jira, optional: an issue label; only tickets with it are read, and new tickets get it." },
+        "done": { "$ref": "#/$defs/nonEmpty", "description": "Linear and Jira, optional: the status a delivered ticket moves to; else the first completed (Linear) or done-category (Jira) status." },
+        "hand_work_to": { "$ref": "#/$defs/nonEmpty", "description": "Linear and Jira, optional: the e-mail of the person's account for tickets, or \"@me\" for the user of the API key." }
       },
-      "if": { "properties": { "kind": { "const": "linear" } }, "required": ["kind"] },
-      "then": { "required": ["team"] },
-      "else": { "properties": { "team": false, "project": false, "label": false, "done": false, "hand_work_to": false } }
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "linear" } }, "required": ["kind"] },
+          "then": {
+            "required": ["team"],
+            "properties": { "team": { "pattern": "^[A-Z][A-Z0-9]{0,9}$" }, "site": false, "issue_type": false }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "jira" } }, "required": ["kind"] },
+          "then": {
+            "required": ["site", "team"],
+            "properties": {
+              "site": { "pattern": "^https://[a-z0-9][a-z0-9-]*\\.atlassian\\.net$" },
+              "team": { "pattern": "^[A-Z][A-Z0-9]{1,9}$" },
+              "label": { "pattern": "^\\S{1,80}$" },
+              "project": false
+            }
+          }
+        },
+        {
+          "if": { "not": { "properties": { "kind": { "enum": ["linear", "jira"] } }, "required": ["kind"] } },
+          "then": { "properties": { "site": false, "team": false, "project": false, "issue_type": false, "label": false, "done": false, "hand_work_to": false } }
+        }
+      ]
     },
     "agents": {
       "type": "object",

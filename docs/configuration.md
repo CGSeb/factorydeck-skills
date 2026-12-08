@@ -52,6 +52,26 @@ tracker:
 
 With Linear, `issues.labels.ready`, `working`, `needs_spec`, `review` and `blocked` are **status names** of the team (`/setup-factory` proposes dedicated ones: « Ready for agent », « Agent working », « Agent review », « Needs spec », « Blocked »), while `issues.labels.spec` and `bugs.label` stay Linear labels. Tickets are named by their key (`ENG-123`), branches use it in lower case (`feat/eng-123-name`) and pull request bodies carry `Closes ENG-123`. `LINEAR_API_KEY` is read from your shell environment only; `curl` is required.
 
+With `kind: jira` (Jira Cloud only), the code stays on your git host and the tickets live in a Jira project:
+
+```yaml
+tracker:
+  kind: jira
+  commands: docs/agents/tracker.md
+  site: https://acme.atlassian.net
+  team: ABC
+  issue_type: Task        # optional, Task when absent
+  label: agents           # optional, a Jira label without spaces (1 to 80 characters)
+  done: Done              # optional
+  hand_work_to: "@me"     # optional
+```
+
+- `site` (required): `https://<name>.atlassian.net`, lower case; `/setup-factory` accepts `acme`, `acme.atlassian.net` or the full address and writes the full one.
+- `team` (required): the Jira project key, upper case, 2 to 10 characters (`ABC`); `project` is refused.
+- `issue_type`, `label`, `done`, `hand_work_to`: as above (`done` is a status name; without it, the first status of the `done` category a transition leads to).
+
+With Jira, `issues.labels.ready`, `working`, `needs_spec`, `review` and `blocked` are status names of the project, which a Jira workflow admin must add (Jira's API cannot create statuses, and each must be reachable from any status); `issues.labels.spec` and `bugs.label` stay Jira labels. Tickets are named `ABC-123`, a ticket's description holds the spec as Atlassian Document Format (the criteria are Jira checkboxes that agents tick), and `JIRA_EMAIL` and `JIRA_API_TOKEN` are read from your shell environment only. `curl` 7.76 or later and `awk` are required.
+
 When the project is on FactoryDeck, `tracker.team`, `tracker.project` and `tracker.label` must agree with the project's tracker there: FactoryDeck refuses a mismatch.
 
 `commands` is the file, a path from the repository root, that holds the exact command of each issue operation (**Read an issue**, **Move an issue's state**, …), like `repository.git_host_commands` for pull requests and CI. `/setup-factory` writes it from the tracker template of your git host; `kind` may differ from `repository.git_host` in the schema, but setup offers only the git host for now.
@@ -128,7 +148,7 @@ Reproduced: failed on main
 ## Requirements
 
 - `git`.
-- With a Linear tracker only: `curl`, and a Linear API key in `LINEAR_API_KEY`.
+- With a Linear or Jira tracker only: `curl` (7.76 or later for Jira), a Linear API key in `LINEAR_API_KEY` or `JIRA_EMAIL` and `JIRA_API_TOKEN`, and `awk` for Jira.
 - **GitHub**: the [GitHub CLI](https://cli.github.com/), logged in (`gh auth login`). **GitLab**: the [GitLab CLI](https://gitlab.com/gitlab-org/cli), logged in (`glab auth login`). GitLab's blocking links between issues need Premium or Ultimate; on the free tier, dependencies live in each spec's depends-on line, which the skills read anyway.
 - A POSIX shell for `build-feature`'s gates: any Linux or macOS shell, Git Bash or WSL on Windows.
 
