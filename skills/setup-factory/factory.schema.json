@@ -55,9 +55,17 @@
       "additionalProperties": false,
       "description": "Where the issues live. Optional: without it, or without the file it names, the skills read the issue operations from the git host file (skills/setup-factory/operations.md).",
       "properties": {
-        "kind": { "enum": ["github", "gitlab"], "description": "The issue tracker. Equal to repository.git_host when absent." },
-        "commands": { "$ref": "#/$defs/nonEmpty", "description": "Path from the repository root of the file that holds the command of each issue operation. docs/agents/tracker.md by default." }
-      }
+        "kind": { "enum": ["github", "gitlab", "linear"], "description": "The issue tracker. Equal to repository.git_host when absent. For linear, issues.labels.ready, working, needs_spec, review and blocked are workflow status names." },
+        "commands": { "$ref": "#/$defs/nonEmpty", "description": "Path from the repository root of the file that holds the command of each issue operation. docs/agents/tracker.md by default." },
+        "team": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{0,9}$", "description": "Linear only, required: the key of the Linear team." },
+        "project": { "$ref": "#/$defs/nonEmpty", "description": "Linear only, optional: a Linear project name; only its tickets are read, and new tickets go in it." },
+        "label": { "$ref": "#/$defs/nonEmpty", "description": "Linear only, optional: a Linear issue label name; only tickets with it are read, and new tickets get it." },
+        "done": { "$ref": "#/$defs/nonEmpty", "description": "Linear only, optional: the status a delivered ticket moves to; else the team's first completed status." },
+        "hand_work_to": { "$ref": "#/$defs/nonEmpty", "description": "Linear only, optional: the e-mail of the person's Linear account for tickets, or \"@me\" for the user of LINEAR_API_KEY." }
+      },
+      "if": { "properties": { "kind": { "const": "linear" } }, "required": ["kind"] },
+      "then": { "required": ["team"] },
+      "else": { "properties": { "team": false, "project": false, "label": false, "done": false, "hand_work_to": false } }
     },
     "agents": {
       "type": "object",

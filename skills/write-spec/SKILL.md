@@ -52,7 +52,7 @@ Then run step 4 of `check-spec` yourself, with the person, on the choices each a
 
 With `repository`, the spec reaches the main branch first (commit it on a branch and merge it, or commit on the main branch if the person works that way), because a builder starts from the main branch. With `issue`, nothing is committed: the issue is the spec.
 
-1. **Create an issue**: the title format `issues.title` (with `issue`, drop its number part, such as `NNN · `: the issue number is the spec's), the spec's issue label, and a body. With `repository`, the body links the spec on the main branch and repeats its depends-on line with the issue numbers (`Depends on: #12, #15`). With `issue`, the body is the spec written in step 2.
+1. **Create an issue**: the title format `issues.title` (with `issue`, or on Linear, drop its number part, such as `NNN · `: the issue number, or the key, is the spec's), the spec's issue label, and a body. With `repository`, the body links the spec on the main branch and repeats its depends-on line with the issue numbers (`Depends on: #12, #15`). With `issue`, the body is the spec written in step 2.
 2. When `issues.dependencies` is `blocking-links`, **Add a blocker** for each spec of the depends-on line, even one whose issue is closed: `build-feature` reads the links first. Otherwise the depends-on line is the record.
 3. Once the spec carries its checked line (with `repository`, on the main branch), **Move an issue's state** to add the ready label. Before that, a builder would start from a spec that is not checked, or a main branch that lacks it.
 

@@ -74,7 +74,7 @@ For each issue, create its worktree yourself, on its branch, from an up-to-date 
 git fetch origin <main> && git worktree add -b <branch> <worktree path> origin/<main>
 ```
 
-The branch name follows `build.branch_name`. Then start one background agent per issue, all together, on the model for workers, with this prompt:
+The branch name follows `build.branch_name` (on Linear, with the key in lower case, [operations.md](../setup-factory/operations.md)). Then start one background agent per issue, all together, on the model for workers, with this prompt:
 
 > You are a build-feature worker. Build issue <reference> (« <title> »), spec: <spec>, in the worktree `<worktree path>` on branch `<branch>`; work only there. Read `<skill dir>/worker.md` and follow it exactly. The issue is already claimed. Finish with the report it describes.
 
