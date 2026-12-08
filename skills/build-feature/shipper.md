@@ -30,7 +30,7 @@ The body is the file the worker wrote: `pr-body.md` in its factory folder, `"$(g
 - No pull request yet: **Open a pull request**, with the title given in your task.
 - A pull request exists: **Update a pull request's body**.
 
-Then **Move an issue's labels** from the working label to the review label.
+Then read the issue (**Read an issue**): when it still carries the working label, **Move an issue's labels** from the working label to the review label; otherwise move nothing (the orchestrator already moved it before the review).
 
 Then the score report: **Comment on a pull request** with the file your task names, read the comment back (**Read pull request comments**) and check that its heading (`## Serenity: …`), its `Gates:` line and its `Review:` count are the file's, word for word. Then the last part of your task:
 

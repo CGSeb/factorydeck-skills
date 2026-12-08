@@ -27,7 +27,7 @@ Each try that does not reproduce is an attempt: keep its output in `<factory>/at
 Change no code. Move each test you wrote out of the worktree into `<factory>/attempts/`, so `git status --short` is empty, and commit nothing. Then:
 
 1. **Comment on an issue**, in `people.language`: each attempt (the test, the layer, what happened), and what you need to reproduce it: exact steps, data, a version or a configuration.
-2. **Move an issue's labels** from the working label to the needs-spec label.
+2. **Move an issue's labels** from the working label or the review label, whichever the issue carries, to the needs-spec label.
 3. **Hand an issue to the person**.
 
 Report `needs-spec` with `"reason": "cannot-reproduce"`. The orchestrator keeps your worktree for the next attempt.
@@ -37,7 +37,7 @@ Report `needs-spec` with `"reason": "cannot-reproduce"`. The orchestrator keeps 
 Change no code. Then:
 
 1. **Comment on an issue**, in `people.language`: the sentence the observed behaviour follows, quoted exactly, with its source (a spec's issue or path, or a product context source's path or URL), and, if the person wants the behaviour changed, that `write-spec` turns it into a feature.
-2. **Move an issue's labels** from the working label to the needs-spec label.
+2. **Move an issue's labels** from the working label or the review label, whichever the issue carries, to the needs-spec label.
 3. **Hand an issue to the person**.
 
 Report `needs-spec` with `"reason": "intended-behaviour"`. Never close the issue: the person decides.
