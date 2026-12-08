@@ -86,6 +86,7 @@ An issue can run its worker (or debugger) and its reviewers on another model tha
 - It changes only the worker or debugger and the reviewers, each time one starts. The shipper and the spec check always use `agents.models`.
 - The name is passed as written to the agent's subagent call, and must be one it accepts: Claude Code's `Agent` `model` parameter takes its aliases such as `sonnet`, and a full model id may be refused, as in `agents.models`. An agent that cannot choose a subagent's model keeps the session's model.
 - With several different model labels, an invalid one, a refused name or an unreadable issue, the skills use `agents.models`, tell you in one line, and carry on. No skill adds, removes or moves a model label.
+- `write-spec` may recommend a model when it writes a spec (one agent in `agents.used`, a configured worker model it can rank, GitHub or GitLab) and, once you agree, create the label and add it to the issue; it never changes a model label later.
 - The score report adds a line `Model: <name> (label <label>) for <roles>.` when a model label was applied.
 
 ## Where specs and context live
