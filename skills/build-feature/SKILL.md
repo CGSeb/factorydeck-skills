@@ -94,7 +94,7 @@ A worker's context grows to hundreds of thousands of tokens, and every call it m
 
 ## 4. Independent review, before any push
 
-The review runs locally, so CI only runs on work that passed it. Start a **fresh** reviewer, never the worker, on the model for reviewers, with this prompt:
+The review runs locally, so CI only runs on work that passed it. Right before starting a reviewer, read the issue (**Read an issue**): when it carries the working label, **Move an issue's labels** from the working label to the review label; otherwise move nothing. Later rounds, the worker's fixes, a `ci-failed` or `check-failed` fix and a conflict resolution therefore leave the review label in place. A failed move delays nothing: start the reviewer anyway, the shipper moves the label if it is still the working one. Then start a **fresh** reviewer, never the worker, on the model for reviewers, with this prompt:
 
 > Review the local branch `<branch>`, worktree `<worktree>`, which builds issue #<issue> (spec: <spec>). Read `<skill dir>/reviewer.md` and follow it exactly.
 
@@ -154,6 +154,6 @@ If FactoryDeck tracks this repository, point the person to the batch's cost per 
 ## Rules
 
 - Never weaken a test, a rule, a gate or the threshold to merge. They live in `docs/agents/factory.yml` and in this skill; only a person changes them.
-- A worker stuck or silent after its fix attempts is blocked: label it blocked and comment the issue if it did not.
+- A worker stuck or silent after its fix attempts is blocked: label it blocked and comment the issue if it did not, moving the labels from the working label or the review label, whichever the issue carries.
 - Two workers never share a branch, a worktree or an issue. Two branches that both add a database migration: the second to merge rebases and regenerates its migration.
 - The person wants to try a branch: run it yourself, in the background, from its worktree, the way `docs/agents/factory-notes.md` proves work in the real app, and give them the address. A command you hand them starts with `cd <worktree> &&` in the same block: the main checkout runs `<main>`, not the branch.
