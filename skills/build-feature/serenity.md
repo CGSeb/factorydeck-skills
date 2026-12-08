@@ -4,7 +4,7 @@ The orchestrator decides here whether a pull request merges without a person. Tw
 
 You score a branch **before its push**, from the local branch and the reports: everything the score reads is known once the review ends. The decision travels with the shipper, which posts the breakdown and arms auto-merge, so the git host merges the pull request as soon as its CI passes, with no wait on you. What only the git host knows (CI, a head up to date with `<main>`) is enforced by its branch protection, and scored again only when something happens after the push (« After CI »).
 
-`docs/agents/factory.yml` gives `build.auto_merge`, `build.serenity_threshold`, `repository.merge_method`, `protected_paths` and `people.hand_work_to`; operations in **bold** are commands of `docs/agents/git-host.md` (on GitLab, a « pull request » is a merge request). Below, `<main>` is the batch's base (`SKILL.md`).
+`docs/agents/factory.yml` gives `build.auto_merge`, `build.serenity_threshold`, `repository.merge_method`, `protected_paths` and `people.hand_work_to`; operations in **bold** are commands of `docs/agents/git-host.md`, and of the tracker file `docs/agents/tracker.md` for an issue (setting `tracker.commands`; without it, [operations.md](../setup-factory/operations.md)) (on GitLab, a « pull request » is a merge request). Below, `<main>` is the batch's base (`SKILL.md`).
 
 ## 1. Gates
 

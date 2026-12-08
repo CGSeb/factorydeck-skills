@@ -7,7 +7,7 @@ description: "Write a feature spec with the person and open its issue on GitHub 
 
 A spec says what a user will be able to do and how anyone can tell it is done. It is the only input a builder agent gets beside the code, so everything a user will see must be in it.
 
-`docs/agents/factory.yml` gives where specs live and their format (`specs`), the issue conventions (`issues`) and the language for people (`people.language`); operations in **bold** are commands of `docs/agents/git-host.md`. It should exist; if not, tell the person to run `/setup-factory` and stop.
+`docs/agents/factory.yml` gives where specs live and their format (`specs`), the issue conventions (`issues`) and the language for people (`people.language`); operations in **bold** are commands of `docs/agents/git-host.md`, and of the tracker file `docs/agents/tracker.md` for an issue (setting `tracker.commands`; without it, [operations.md](../setup-factory/operations.md)). It should exist; if not, tell the person to run `/setup-factory` and stop.
 
 `specs.location` decides where the spec is written: `repository` (absent means this) is a file of `specs.folder`; `issue` is the body of its issue, and the issue number is the spec's number. The steps below say where the two differ.
 
@@ -33,7 +33,7 @@ A criterion that needs a change under `protected_paths` of `docs/agents/factory.
 With `repository`: next number, one more than the highest in the specs folder; the file name follows `specs.file_name`. With `issue`: write the body in a local file for now; the issue gives the number. Headings follow `specs.format` exactly. Write in the language the existing specs use.
 
 - **Status line**: the first value (draft). With `issue`, no status line: the issue's labels and state carry it.
-- **Depends-on line**: the numbers of the specs it needs directly (with `issue`, their issue numbers: `#12, #15`), or « none ». Leave out a spec another listed spec already depends on, directly or through others: the chain records it, and the line stays short as specs pile up.
+- **Depends-on line**: the numbers of the specs it needs directly (with `issue`, their issues' references: `#12, #15` on GitHub or GitLab), or « none ». Leave out a spec another listed spec already depends on, directly or through others: the chain records it, and the line stays short as specs pile up.
 - **User goal**: one or two sentences, from the user's side.
 - **Acceptance criteria**: one checkbox each (`- [ ] …`). Each one is observable and precise enough to prove with a test or a verification recipe: name the wording, the order, the limits, the empty, missing and error cases.
 - **Rules**: what a figure means, which records count, thresholds (with their unit, and whether the bound itself counts), the data it reads, the stored formats other specs depend on.
@@ -54,8 +54,8 @@ With `repository`, the spec reaches the main branch first (commit it on a branch
 
 1. **Create an issue**: the title format `issues.title` (with `issue`, drop its number part, such as `NNN · `: the issue number is the spec's), the spec's issue label, and a body. With `repository`, the body links the spec on the main branch and repeats its depends-on line with the issue numbers (`Depends on: #12, #15`). With `issue`, the body is the spec written in step 2.
 2. When `issues.dependencies` is `blocking-links`, **Add a blocker** for each spec of the depends-on line, even one whose issue is closed: `build-feature` reads the links first. Otherwise the depends-on line is the record.
-3. Once the spec carries its checked line (with `repository`, on the main branch), **Move an issue's labels** to add the ready label. Before that, a builder would start from a spec that is not checked, or a main branch that lacks it.
+3. Once the spec carries its checked line (with `repository`, on the main branch), **Move an issue's state** to add the ready label. Before that, a builder would start from a spec that is not checked, or a main branch that lacks it.
 
-4. Tie this session to the issue, so a dashboard that reads agent logs counts the spec's work on it and on its role: end your last message with the line `Work item: #<n> (spec-writer)` on its own, exactly, with the issue number. The text in parentheses is the role, a lowercase name; other skills write their own. When your agent lets you rename the session, also put `#<n>` at the start of its title.
+4. Tie this session to the issue, so a dashboard that reads agent logs counts the spec's work on it and on its role: end your last message with the line `Work item: <reference> (spec-writer)` on its own, exactly, with the issue's reference. The text in parentheses is the role, a lowercase name; other skills write their own. When your agent lets you rename the session, also put `<reference>` at the start of its title.
 
-Done when the issue exists with its labels and dependencies, the person has the link, and the `Work item: #<n> (spec-writer)` line is written.
+Done when the issue exists with its labels and dependencies, the person has the link, and the `Work item: <reference> (spec-writer)` line is written.

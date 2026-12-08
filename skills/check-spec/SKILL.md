@@ -7,7 +7,7 @@ description: "Check a spec for product choices it leaves open, before anyone bui
 
 A spec is ready to build when an agent can build it without inventing anything a user will see. This skill finds what is still open, gets it settled by the person, and writes the answer into the spec.
 
-`docs/agents/factory.yml` gives the spec format (`specs.format`), the labels (`issues.labels`) and the language for people (`people.language`); operations in **bold** are commands of `docs/agents/git-host.md`. It should exist; if not, tell the person to run `/setup-factory` and stop.
+`docs/agents/factory.yml` gives the spec format (`specs.format`), the labels (`issues.labels`) and the language for people (`people.language`); operations in **bold** are commands of `docs/agents/git-host.md`, and of the tracker file `docs/agents/tracker.md` for an issue (setting `tracker.commands`; without it, [operations.md](../setup-factory/operations.md)). It should exist; if not, tell the person to run `/setup-factory` and stop.
 
 With `specs.location: issue`, the spec is the body of its issue: read it with **Read an issue**, and write into it with **Edit an issue body**, reading the body again right before each edit and changing only your own lines (answers, the checked line), so an edit the person made meanwhile is kept. The specs it depends on are the issues its depends-on line names; a missing depends-on line reads as « none », and blocking links still count. Otherwise (`repository`, or no `location`) the spec is a file of `specs.folder`.
 
@@ -107,16 +107,16 @@ Keep the spec's tone and language. Once nothing is left open, add the checked li
 
 If the person leaves a question open on purpose, write it in out of scope or as a criterion that names the default, so a builder does not ask it again.
 
-When the spec already has an issue (not when `write-spec` runs you: it writes the line itself), end your last message with the work item line of `write-spec` step 4, `Work item: #<issue> (spec-checker)`.
+When the spec already has an issue (not when `write-spec` runs you: it writes the line itself), end your last message with the work item line of `write-spec` step 4, `Work item: <reference> (spec-checker)`.
 
 ## Before a build
 
 The person is not there and nothing has been built yet. Change no file and no issue body. Write every question in **one** comment, in the language for people, one numbered question per choice, each with its options and the one you recommend, then:
 
 1. **Comment on an issue** with it.
-2. **Move an issue's labels** from the working label to the needs-spec label.
+2. **Move an issue's state** from the working label to the needs-spec label.
 3. **Hand an issue to the person**.
 
 The person answers by completing the spec (they can run this skill to do it), then puts the ready label back.
 
-End with one line: `open: none`, or `open: <n> questions posted on #<issue>`.
+End with one line: `open: none`, or `open: <n> questions posted on <reference>`.

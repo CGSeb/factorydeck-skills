@@ -1,28 +1,12 @@
 # Git host: GitLab
 
-Issues, merge requests and CI for this repository live on GitLab. Every operation goes through the [GitLab CLI](https://gitlab.com/gitlab-org/cli), `glab`, run from inside the clone: it infers the project from `git remote`, and `glab api` fills `:id` with it. The factorydeck skills name the operations below in **bold**; run the command written here. `/setup-factory` wrote this file and checked each command against the installed `glab`; edit it when your setup differs.
+Merge requests and CI for this repository live on GitLab; its issues live in the tracker file named by `tracker.commands` of `factory.yml` (`docs/agents/tracker.md`). Every operation goes through the [GitLab CLI](https://gitlab.com/gitlab-org/cli), `glab`, run from inside the clone: it infers the project from `git remote`, and `glab api` fills `:id` with it. The factorydeck skills name the operations below in **bold**; run the command written here. `/setup-factory` wrote this file and checked each command against the installed `glab`; edit it when your setup differs.
 
 - CLI: `glab`
 - Project: `<group>/<project>`
 - A change request is a **merge request**. The skills say « pull request »: read « merge request ». Issues and merge requests are numbered separately (`#12` is an issue, `!12` a merge request).
 
 `glab` takes multi-line text as an argument, not a file: pass `"$(cat <file>)"`.
-
-## Issues
-
-- **List the queue**: `glab issue list --label "<spec>,<ready>" --output json`, then sort by title.
-- **Read an issue**: `glab issue view <n> --output json`
-- **List open issues of a label**: `glab issue list --label <label> --order updated_at --sort desc --per-page 100 --output json` (the 100 most recently updated)
-- **Open blockers**: `glab api projects/:id/issues/<n>/links`, keeping the links whose `link_type` is `is_blocked_by` and whose `state` is `opened`. Blocking links need GitLab Premium or Ultimate; on the free tier there are none, and the spec's depends-on line is the only record of dependencies.
-- **Add a blocker**: `glab issue note <n> --message "/blocked_by #<blocker>"` (a quick action; Premium or Ultimate). On the free tier, skip it: the issue description repeats the spec's depends-on line.
-- **Create an issue**: `glab issue create --title "<title>" --label <label> --description "$(cat <file>)" --yes`
-- **Edit an issue body**: `glab issue update <n> --description "$(cat <file>)"` (replaces the whole description: read it with **Read an issue** right before).
-- **Comment on an issue**: `glab issue note <n> --message "$(cat <file>)"`
-- **Move an issue's labels**: `glab issue update <n> --unlabel <from> --label <to>`
-- **Hand an issue to the person**: `glab issue update <n> --assignee <person>`
-- **Close a delivered issue**: `glab issue note <n> --message "Delivered by !<mr>, merged into <base>." && glab issue close <n> && glab issue update <n> --unlabel <review>`
-- **List labels**: `glab label list`
-- **Create a label**: `glab label create --name <label> --description "<role>"`
 
 ## Merge requests
 
@@ -38,8 +22,6 @@ Issues, merge requests and CI for this repository live on GitLab. Every operatio
 - **Arm auto-merge**: `glab mr merge <mr> --auto-merge --squash --remove-source-branch --squash-message "<title>" --sha <head sha> --yes` (same method flags as above). GitLab merges it once its pipeline succeeds; with **Protect the main branch**, never before.
 - **Disarm auto-merge**: `glab api -X POST projects/:id/merge_requests/<mr>/cancel_merge_when_pipeline_succeeds`
 - **Hand a pull request to the person**: `glab mr update <mr> --assignee <person>`
-
-A merge request description containing `Closes #<n>` closes issue `<n>` when it merges into the default branch.
 
 ## CI
 

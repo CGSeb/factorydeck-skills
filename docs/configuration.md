@@ -21,6 +21,20 @@ checks:
       DATABASE_URL: 'postgresql://app:app@${db:5432}/app'
 ```
 
+## Issue tracker
+
+The optional `tracker` section says where the issues live, apart from the git host that holds the code:
+
+```yaml
+tracker:
+  kind: github # github | gitlab; equal to repository.git_host when absent
+  commands: docs/agents/tracker.md
+```
+
+`commands` is the file, a path from the repository root, that holds the exact command of each issue operation (**Read an issue**, **Move an issue's state**, …), like `repository.git_host_commands` for pull requests and CI. `/setup-factory` writes it from the tracker template of your git host; `kind` may differ from `repository.git_host` in the schema, but setup offers only the git host for now.
+
+A project set up before this section keeps working: without a `tracker` section, or without the file it names, the skills read the issue operations from the `## Issues` section of `docs/agents/git-host.md`. [operations.md](../skills/setup-factory/operations.md) states the rule. Re-run `/setup-factory` to move them.
+
 ## Where specs and context live
 
 A feature spec lives in one place for the whole project, set by `specs.location`:
