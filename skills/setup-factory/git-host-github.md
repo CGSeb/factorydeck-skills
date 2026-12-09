@@ -8,6 +8,8 @@ Pull requests and CI for this repository live on GitHub; its issues live in the 
 
 Pass multi-line text as a file (`--body-file <file>`); with a Windows `gh.exe` under WSL, convert the path with `wslpath -w` first.
 
+If the CLI named above is a Windows `gh.exe` and the machine running the commands has none (a runner on native Linux), run the same commands with `gh`.
+
 ## Pull requests
 
 - **Open a pull request**: `gh pr create --base <main> --head <branch> --title "<title>" --body-file <file>`
