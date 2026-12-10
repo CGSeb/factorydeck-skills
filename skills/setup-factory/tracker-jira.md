@@ -6,10 +6,11 @@ Issues for this repository live in Jira Cloud, its code on GitHub or GitLab. Eve
 - Site: `<site>` (`tracker.site`, `https://<name>.atlassian.net`, without a trailing `/`)
 - Credentials: the environment variables `JIRA_EMAIL` and `JIRA_API_TOKEN`. Never print them, write them to a file or run `curl` with `-v` or `--trace`.
 - Jira project: `<team>` (`tracker.team`, a project key such as `ABC`)
-- Issue type: `<issue_type>` (`tracker.issue_type`, `Task` when absent); specs and bugs use the same type, the bug kind is the label `bugs.label`.
+- Issue type: `<issue_type>` (`tracker.issue_type`, `Task` when absent), id `<issue_type_id>`; **Create an issue** sends the id, since a site in another language names the type otherwise (`Tâche`). Specs and bugs use the same type, the bug kind is the label `bugs.label`.
 - Label filter: `<label>` (`tracker.label`, optional, a Jira label without spaces). When set, **List the queue** and **List open issues of a label** keep only the tickets with that label; **Create an issue** adds it. Names (statuses, issue types, labels) are compared exactly, as Jira shows them.
 - An issue's reference is its key in capitals, `ABC-123`; `<n>` in the calls is the key. Branch names use it in lower case (`feat/abc-123-<name>`).
-- A flow state (`issues.labels.<key>`) is a **status** of the project: `issues.labels.ready`, `working`, `needs_spec`, `review` and `blocked` are status names. A ticket « carries » a flow label when its status is the status that key names. **Read an issue** returns the status name and its category (`statusCategory.key`) beside the labels, so every skill that checks a flow label works unchanged. The spec and bug kinds stay Jira labels (`issues.labels.spec`, `bugs.label`).
+- A flow state (`issues.labels.<key>`) is a **status** of the project: `issues.labels.ready`, `working`, `needs_spec`, `review` and `blocked` are status names, as Jira shows them (in the site's language). A ticket « carries » a flow label when its status is the status that key names. **Read an issue** returns the status name and its category (`statusCategory.key`) beside the labels, so every skill that checks a flow label works unchanged. The spec and bug kinds stay Jira labels (`issues.labels.spec`, `bugs.label`).
+- Status ids: <status ids> (one `<name>` `<id>` pair per flow state, from `GET /project/<team>/statuses`). JQL matches a status only by its English name or its id, never by a translated name (`status = "À faire"` finds nothing on a French site), so every JQL below names a status by its id from this line. Answers (`fields.status.name`, a transition's `to.name`) carry the names, compared with `issues.labels`.
 - A ticket is **open** while its status category is not `done`, and closed otherwise.
 - A ticket's description and comments are Atlassian Document Format; see « Bodies » below.
 
@@ -21,13 +22,13 @@ curl -sS --max-time 10 --fail-with-body -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -H "Con
 
 A call that fails (refused credentials, `404`, `429`, `400` with Jira's `errorMessages` or `errors`, no answer within 10 seconds) stops that issue: name the operation and Jira's message. A `429` is not retried within the run.
 
-JQL values (project key, status and label names) are written in double quotes, with `\` and `"` escaped by a `\`.
+JQL values (project key and label names) are written in double quotes, status ids without quotes, with `\` and `"` escaped by a `\`.
 
 ## Issues
 
 - **List the queue**: `POST /search/jql`, sent from a file; follow `nextPageToken` until the answer has none (every page).
   ```json
-  {"jql":"project = \"<team>\" AND status = \"<ready>\" AND labels = \"<spec>\" ORDER BY created ASC","fields":["summary","created"],"maxResults":100,"nextPageToken":"<token, from the second page on>"}
+  {"jql":"project = \"<team>\" AND status = <ready id> AND labels = \"<spec>\" ORDER BY created ASC","fields":["summary","created"],"maxResults":100,"nextPageToken":"<token, from the second page on>"}
   ```
   With `<label>` set, add `AND labels = "<label>"` before `ORDER BY`. Read `issues[]`: `key`, `fields.summary`, `fields.created`, and `nextPageToken`.
 - **Read an issue**: `GET /issue/<n>?fields=summary,description,labels,status,issuelinks,created`. Read `key`, `fields.summary`, `fields.description` (an ADF document, read as Markdown by the mapping below; `null` is an empty body), `fields.labels`, `fields.status.name` and `fields.status.statusCategory.key`.
@@ -35,7 +36,7 @@ JQL values (project key, status and label names) are written in double quotes, w
   ```json
   {"jql":"project = \"<team>\" AND labels = \"<label>\" AND statusCategory != Done ORDER BY updated DESC","fields":["summary","description"],"maxResults":100}
   ```
-  With `tracker.label` set, add `AND labels = "<tracker.label>"`. When `<label>` is the value of a flow-state key of `issues.labels` (`ready`, `working`, `needs_spec`, `review`, `blocked`), use `status = "<label>"` in place of `labels = "<label>"`: « the open issues with the `<working>` label » are the open tickets in that status.
+  With `tracker.label` set, add `AND labels = "<tracker.label>"`. When `<label>` is the value of a flow-state key of `issues.labels` (`ready`, `working`, `needs_spec`, `review`, `blocked`), use `status = <id>`, that status's id from « Status ids », in place of `labels = "<label>"`: « the open issues with the `<working>` label » are the open tickets in that status.
 - **Open blockers**: `GET /issue/<n>?fields=issuelinks`. Return the `inwardIssue.key` of each of `fields.issuelinks[]` whose `type.name` is `Blocks`, that carries an `inwardIssue` (this ticket « is blocked by » it) and whose `inwardIssue.fields.status.statusCategory.key` is not `done`.
 - **Add a blocker**: `POST /issueLink`; Jira answers `201`. This route does not need the « Linked Issues » field on the edit screen, unlike `PUT /issue` with `update.issuelinks`. Afterwards Jira shows « is blocked by `<blocker>` » on the ticket and **Open blockers** returns the blocker while it is open.
   ```json
@@ -43,7 +44,7 @@ JQL values (project key, status and label names) are written in double quotes, w
   ```
 - **Create an issue**: `POST /issue`, after `adf-check.sh` on the file. Read `key`: the new ticket's reference.
   ```json
-  {"fields":{"project":{"key":"<team>"},"issuetype":{"name":"<issue_type>"},"summary":"<title>","labels":["<kind label>"],"description":{"type":"doc","version":1,"content":[]}}}
+  {"fields":{"project":{"key":"<team>"},"issuetype":{"id":"<issue_type_id>"},"summary":"<title>","labels":["<kind label>"],"description":{"type":"doc","version":1,"content":[]}}}
   ```
   `labels` also holds `<label>` when set; `description` is the spec converted to ADF.
 - **Edit an issue body**: `PUT /issue/<n>`, after `adf-check.sh --keep <the answer of Read an issue> <file>`. Change the ADF just read with **Read an issue**, not a Markdown copy: see « Bodies ».
