@@ -44,6 +44,7 @@ Then:
 1. When `bugs.label` is not among the labels (**List labels**), **Create a label** for it.
 2. **Create an issue** with the title, `bugs.label` and the body. On Jira, a body or comment is written as Markdown in a local file, converted to ADF and checked with `adf-check.sh`, and an edit changes the ADF just read, as « Bodies » of [tracker-jira.md](../setup-factory/tracker-jira.md) says.
 3. When `issues.dependencies` is `blocking-links`, **Add a blocker** for each issue of the depends-on line.
+4. **Recommend a model**, as « Recommend a model » of `write-spec` (its step 4) says, reading « bug » for spec and « debugger » for worker. The size to estimate is that of the fix and its test, from the report and the files of its `Likely in:` bullet; with no `Likely in:` bullet and no clear cause, recommend nothing. The answer comes before step 5, so the label is on the issue before the ready label.
 
 ## 5. Check it
 
@@ -54,6 +55,6 @@ Run the `check-bug` skill on the new issue, with the person. It fills the gaps a
 
 ## 6. Tie the session to the issue
 
-End your last message with `Work item: <reference> (bug-reporter)` on its own line, with the number of the issue you opened or commented on. It replaces the line `check-bug` would write. When your agent lets you rename the session, also put `<reference>` at the start of its title.
+Name in your last message the model label you added, if any, with its spelling on the git host. End it with `Work item: <reference> (bug-reporter)` on its own line, with the number of the issue you opened or commented on. It replaces the line `check-bug` would write. When your agent lets you rename the session, also put `<reference>` at the start of its title.
 
 Done when the issue exists with `bugs.label` and its blockers (or the comment is posted), `check-bug` has run on it, the ready label is on when it ended `open: none`, the person has the link, and the work item line is written.
