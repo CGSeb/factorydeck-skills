@@ -4,7 +4,7 @@
 
 | Need | Claude Code | Codex | Without it |
 | --- | --- | --- | --- |
-| **Start a background agent** with a prompt and its description (`SKILL.md`) | `Agent` tool with `run_in_background: true` and the description in `description` | `spawn_agent` (needs `multi_agent = true` under `[features]` in Codex's `config.toml`) | Run the role yourself, one issue at a time (see below) |
+| **Start a background agent** with a prompt and its description (`SKILL.md`) | `Agent` tool with `run_in_background: true` and the description in `description` | `spawn_agent` (needs `multi_agent = true` under `[features]` in Codex's `config.toml`), the prompt given as a plain-text message whose first line is the description, alone, and which goes on from the second line (« Codex: the first line of the prompt » below) | Run the role yourself, one issue at a time (see below) |
 | **Start several at once** | several `Agent` calls in one message | several `spawn_agent` calls in one response | One at a time |
 | **Wait for a report** | you are notified when one finishes; never poll | `wait_agent` | — |
 | **Write to an agent that already reported** | `SendMessage` with its id | send it input if the installed Codex can; otherwise the fallback | Start a fresh agent with the same role, worktree and the message (see below) |
@@ -12,6 +12,13 @@
 | **Start an agent on the model of its role** (`agents.models` of `docs/agents/factory.yml`, or the issue's model label for a worker, a debugger and a reviewer: « Model labels » of `SKILL.md`) | the `model` parameter of `Agent` | the model option of `spawn_agent`, if the installed Codex has one | The session's model |
 
 Other agents (GitHub Copilot, Gemini CLI, Cursor, …): use their subagent or delegation feature when it can run a prompt in a given directory and return its final message; otherwise use the fallbacks.
+
+## Codex: the first line of the prompt
+
+`spawn_agent` has no description field, and FactoryDeck reads a Codex subagent's role and issue from the first line of its prompt. Every `spawn_agent` call, for every role, therefore gives its prompt as a plain-text message:
+
+- **First line**: the agent's description from `SKILL.md`, and nothing else (`Worker for #12`, `Review #12`, `Ship #12`, `check-spec #12`, `Debug #12`, `check-bug #12`): no « You are », no Markdown, no trailing punctuation, at most 120 characters (the line is cut there). The issue reference is written as in the description (`#12`, or a tracker key such as `ENG-12`).
+- **From the second line**: the prompt the step gives.
 
 ## Every role
 
@@ -36,13 +43,15 @@ Workers, debuggers, reviewers and shippers follow these rules from their first c
 
 The worktree and the pull request body file hold the worker's state. A fresh worker given « You are resuming issue <reference> in worktree `<path>`. Read `<skill dir>/worker.md`, then the pull request body at `<path to body>` and `git log origin/<main>..HEAD`, then handle this: <the message> » picks up where the last one stopped. It costs a re-read of the issue and the diff, not a rebuild. It starts on the model of its role, the issue's model label included (« Model labels » of `SKILL.md`).
 
+Its description is its role's, never one that names what it was started for, such as « Rework » or « Rebase »: `Worker for <reference>` (`Debug <reference>` in `fix-bug`) for review findings, CI fixes and the conflict of step 4b. The shipper that rebases a pull request in step 5 is `Ship <reference>` in the same way.
+
 ## In a non-interactive run
 
 Some runs end when your turn ends (`claude --print`, `codex exec`): a background agent's report, a `Monitor` event or a wake-up never reaches you there, and ending your turn to wait for one ends the work unfinished. You are in such a run when the prompt that started you says so, or when the person is not there and no notification can resume you. Otherwise keep the table at the top of this file.
 
 In such a run, as the orchestrator:
 
-- **Start every agent in the foreground** and wait for its result before going on. Claude Code: the `Agent` tool without `run_in_background: true` (set it to `false` where the tool starts agents in the background by default). Codex: `spawn_agent`, then `wait_agent` until it finishes. Another agent: the form of delegation that returns the result within your turn, or « Without background agents » when it has none.
+- **Start every agent in the foreground** and wait for its result before going on. Claude Code: the `Agent` tool without `run_in_background: true` (set it to `false` where the tool starts agents in the background by default). Codex: `spawn_agent` (the prompt's first line is still the description, « Codex: the first line of the prompt »), then `wait_agent` until it finishes. Another agent: the form of delegation that returns the result within your turn, or « Without background agents » when it has none.
 - **One issue after another:** take an issue as far as `SKILL.md` goes without a person before you start the next issue's first agent. Only the parallelism of `build.parallel_workers` is lost. Each agent is still a fresh, separate agent with its own description, so the review stays independent: it costs no points, and the score breakdown says nothing about it.
 - **A message to an agent that already reported** goes through the table's way only when the answer comes back within your turn (Codex: send it input, then `wait_agent`). Claude Code's `SendMessage` resumes the agent in the background: start a « Fresh agent instead of a message » in the foreground.
 - **Run your own long commands in the foreground** too, as the other roles do (« Wait for a long command »).
