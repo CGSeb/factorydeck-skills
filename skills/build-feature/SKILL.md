@@ -13,7 +13,7 @@ You are the **orchestrator**. You never write feature code: you plan, start one 
 
 `<spec>` below is where the issue's spec lives, by `specs.location`: the spec file's path (`repository`, or no `location`), linked from the issue body; or `the body of issue <reference>` (`issue`), read with **Read an issue**. With `issue`, the depends-on line of the issue body names issues by their reference (`#12` on GitHub or GitLab); a missing one reads as « none ».
 
-Give every agent you start a short description that names its role and its issue as `<reference>`, and nothing else: `check-spec <reference>`, `Worker for <reference>`, `Review <reference>` (every round), `Ship <reference>`. Coding agents record that description with the agent's transcript; FactoryDeck reads its role and its issue there, and the branch an agent records is the one it was started from (`<main>`), not its worktree's. Write no `Work item:` line yourself while agents run: your own work is shared among their issues.
+Give every agent you start a short description that names its role and its issue as `<reference>`, and nothing else: `check-spec <reference>`, `Worker for <reference>`, `Review <reference>` (every round), `Ship <reference>`. Claude Code records that description with the agent's transcript; for Codex, the description is the first line of the prompt ([coding-agents.md](coding-agents.md)). FactoryDeck reads its role and its issue there, and the branch an agent records is the one it was started from (`<main>`), not its worktree's. Write no `Work item:` line yourself while agents run: your own work is shared among their issues.
 
 ## 0. Check the machine
 
