@@ -74,7 +74,7 @@ As `build-feature` steps 4 to 7, with these prompts and rules:
   | Root cause | the pull request body has a `## Root cause` section with content, and `root_cause.verdict` is `confirmed` |
 
   A failed gate refuses the merge and hands the pull request to the person, like every gate of serenity.md, with the gate's name and the reviewer's reason (the result, its excerpt and its `why`, or the verdict and its `why`) among the reasons. Every other gate and every line of the score stays as in serenity.md.
-- **Serenity report**: the breakdown of serenity.md, with two more lines right after its `Review:` line, each on its own line:
+- **Serenity report**: the breakdown of serenity.md, with two more lines after its `Review:` line and the gate remark lines, each on its own line:
 
   ```markdown
   Gates: all passed. Review: 1 round, confidence high.
@@ -89,7 +89,7 @@ As `build-feature` steps 4 to 7, with these prompts and rules:
 
   With `reproduction.method` `without-fix`, add a line of its own after these two, in `people.language`: the fix is in test code, and its test failed on main's code with the fix left out.
 
-  When a model label was applied (`build-feature`, « Model labels »), the `Model:` line of serenity.md step 3 follows, after the `Reproduced:` line and that optional line, naming `the debugger` in place of `the worker`.
+  When a model label was applied (`build-feature`, « Model labels »), the `Model:` line of serenity.md step 3 follows, after the `Reproduced:` line and that optional line, naming `the debugger` in place of `the worker`. The order of these lines and of the `Rules:` and `Project rule ignored:` lines is the one of serenity.md step 3.
 - **Plan again** (`build-feature` step 6) means step 1 of this file.
 - **Finish** (`build-feature` step 7): the table names, for each bug, its pull request, score and outcome, or the reason and the questions it waits on, and its factory folder.
 
