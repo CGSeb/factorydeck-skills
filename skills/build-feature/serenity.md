@@ -59,32 +59,7 @@ What other features rely on is what they already use: a shared type, function or
 
 ### Project rules
 
-Every time you score, read the project's rules from `<main>`, never from the branch being scored: `git show origin/<main>:docs/agents/factory-notes.md`, after the `git fetch origin <main>` of « 1. Gates ». A branch that changes them is scored by the rules of `<main>`. A pull request already armed is not scored again because the rules on `<main>` changed.
-
-- **The section**: the first line that is exactly `## Serenity rules` (trimmed), up to the next `#` or `##` heading. No such file or section, or a section whose text, trimmed, is `None.`: the default table applies and the report is as without this paragraph.
-- **The table**: the first table of the section whose first three header cells, trimmed and compared without letter case, are `Id`, `Signal` and `Points`, followed by a GitHub-flavoured separator row (cells of `-` with an optional `:` at either end). Its rows run to the first line that is not a table row. Cells are split on `|` (leading and trailing pipes optional), `\|` inside a cell is a literal `|`, each cell is trimmed, a missing cell is empty, and columns after the third are ignored. Prose and other tables of the section are ignored. A section with no such table: the default table applies and the report carries `Project rules ignored: no table.`
-- **The id**: the `Id` cell without one surrounding pair of backticks.
-
-Check each row in order and give an invalid one the first reason that applies:
-
-1. `invalid id`: the id is not 1 to 40 characters of `a-z`, `0-9` and `-` starting with a letter.
-2. `unknown id`: `Points` is `off` and the id is not an `Id` of the default table.
-3. `no points`: `Points` is not `off` and is empty, holds no number, or holds a decimal number (`−2.5`, `−2,5`).
-4. `positive points`: `Points` is not `off` and a number other than `0` in it is not preceded by a minus sign (`−`, `-` or `–`, spaces allowed between the sign and the digits). `−10`, `-3 each, at most -9 in all`, `- 5`, `−5 / −10` and `0` are valid; `at most 3 times` is not.
-5. `tier mismatch`: the id is a default rule with tiers (`reviewer-confidence`, `size` and `migration` have two, `product-choice` has four: `cosmetic`, `visible`, `behavior`, `data`), its `Signal` is empty, and `Points` is neither one number nor exactly as many numbers, separated by `/`, as the rule has tiers.
-6. `no signal`: the id is not a default id and `Signal` is empty.
-7. `duplicate id`: an earlier valid row has the same id. Only a row valid on every reason above gets it; the first valid row of an id applies.
-
-An invalid row is ignored (the default rule of its id still applies), and the other rows apply. A row is named by its id, or, when its id is invalid, by its `Id` cell as written, cut to 40 characters, or `(empty)` for an empty cell. Each valid row is one of four kinds:
-
-- **Changed, with a signal**: a default id with a non-empty `Signal`: its signal and points replace the default ones.
-- **Changed, points only**: a default id with an empty `Signal`: the default signal stays and its points are replaced. On a rule with tiers, one number applies to every tier and drops the default caps; numbers separated by `/` replace the tiers in order, with no cap.
-- **Off**: a default id with `Points` `off`: that rule is removed.
-- **Added**: any other id: a new rule, scored like the default ones; a signal that needs judgement is judged from the diff, the gates' facts and the reports, as `other` is.
-
-A changed rule keeps its id and its paragraphs above (how to count findings, product choices, partial proofs, shared changes), unless its new signal says otherwise. An added rule applies whenever its signal occurs, on top of any default or changed rule the same fact also fits. A project rule never changes a gate, the threshold or the decision of « 4. Decide before the push ».
-
-The score is 100 minus the points of every rule that applies, a whole number, never below 0.
+Every time you score, read `docs/agents/factory-notes.md` of `<main>` (`git show origin/<main>:docs/agents/factory-notes.md`, after the `git fetch origin <main>` of « 1. Gates »). When it has a `## Serenity rules` section whose text is not just `None.`, follow [project-rules.md](project-rules.md): it reads the project's rows and says how they change the table. The score is 100 minus the points of every rule that applies, a whole number, never below 0.
 
 ## 3. Write the breakdown
 
@@ -117,7 +92,7 @@ Dashboards read three lines of this report, so they are fixed English words what
 
 When at least one of the worker and the reviewers ran on a model label (`SKILL.md`, « Model labels »), add a line of its own after the line holding `Review:`: `Model: <name> (label <label>) for <roles>.`, where `<roles>` names only the roles that actually ran on it (`the worker and the reviewer`, `the reviewer`…); one such line per model name when the label changed during the build. It is in fixed English words, is not one of the three lines above, and is left out when no model label was applied.
 
-When the project's section has at least one valid row, add a line of its own after the line holding `Review:` and after the `Model:` lines: `Rules: project (<c> changed, <a> added, <o> off).`, counting the valid rows by kind. Then one line `Project rule ignored: <name> (<reason>).` per invalid row, in the order of the table, or the line `Project rules ignored: no table.`; without a `Rules:` line, these take its place. These lines are in fixed English words and are not among the three lines above.
+When the project's section has at least one valid row, add a line of its own after the line holding `Review:` and after the `Model:` lines: `Rules: project (<c> changed, <a> added, <o> off).`, counting the valid rows by kind ([project-rules.md](project-rules.md)). Then one line `Project rule ignored: <name> (<reason>).` per invalid row, in the order of the table, or the line `Project rules ignored: no table.`; without a `Rules:` line, these take its place. These lines are in fixed English words and are not among the three lines above.
 
 The shipper posts it and reads those three lines back; a new breakdown after CI is posted the same way, and the latest one is the one that counts.
 
