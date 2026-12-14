@@ -12,8 +12,10 @@ Check each row in order and give an invalid one the first reason that applies:
 1. `invalid id`: the id is not 1 to 40 characters of `a-z`, `0-9` and `-` starting with a letter.
 2. `unknown id`: `Points` is `off` and the id is not an `Id` of the default table.
 3. `no points`: `Points` is not `off` and is empty, holds no number, or holds a decimal number (`−2.5`, `−2,5`).
-4. `positive points`: `Points` is not `off` and a number other than `0` in it is not preceded by a minus sign (`−`, `-` or `–`, spaces allowed between the sign and the digits). `−10`, `-3 each, at most -9 in all`, `- 5`, `−5 / −10` and `0` are valid; `at most 3 times` is not.
-5. `tier mismatch`: the id is a default rule with tiers (`reviewer-confidence`, `size` and `migration` have two, `product-choice` has four: `cosmetic`, `visible`, `behavior`, `data`), its `Signal` is empty, `Points` is not `off`, and `Points` is neither one number without `/`, nor exactly as many parts separated by `/` as the rule has tiers, each part holding the tier's points and at most one more number, its cap (`−1 (at most −5 in all) / −3 (at most −9 in all) / −10 / −25`).
+4. `positive points`: `Points` is not `off` and a number other than `0` in it is not preceded by a minus sign (`−`, `-` or `–`, spaces allowed between the sign and the digits). `−10`, `-3 each, at most -9 in all`, `- 5`, `−5 / −10` and `0` pass this reason (`−5 / −10` fits only a rule with two tiers or a row with its own `Signal`, reason 5); `at most 3 times` does not.
+5. `tier mismatch`: the id is a default id, its `Signal` is empty, `Points` is not `off`, and:
+   - on a rule with tiers (`reviewer-confidence`, `size` and `migration` have two, `product-choice` has four: `cosmetic`, `visible`, `behavior`, `data`), `Points` is neither one number without `/`, nor exactly as many parts separated by `/` as the rule has tiers, each part holding the tier's points and at most one more number, its cap (`−1 (at most −5 in all) / −3 (at most −9 in all) / −10 / −25`);
+   - on a rule without tiers, `Points` holds a `/`: in `| rejected-finding | | −5 / −10 |` nothing says which number applies. A cap without `/` (`−2 each, at most −10 in all`) is valid.
 6. `no signal`: the id is not a default id and `Signal` is empty.
 7. `duplicate id`: an earlier valid row has the same id. Only a row valid on every reason above gets it; the first valid row of an id applies.
 
