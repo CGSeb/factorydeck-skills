@@ -59,7 +59,7 @@ What other features rely on is what they already use: a shared type, function or
 
 ### Project rules
 
-Every time you score, read `docs/agents/factory-notes.md` of `<main>` (`git show origin/<main>:docs/agents/factory-notes.md`, after the `git fetch origin <main>` of « 1. Gates »). When it has a `## Serenity rules` section whose text is not just `None.`, follow [project-rules.md](project-rules.md): it reads the project's rows and says how they change the table. The score is 100 minus the points of every rule that applies, a whole number, never below 0.
+Every time you score, follow [project-rules.md](project-rules.md): it reads the project's `## Serenity rules` section from `<main>` and says how its rows change the table. The score is 100 minus the points of every rule that applies, a whole number, never below 0.
 
 ## 3. Write the breakdown
 

@@ -12,7 +12,7 @@ Check each row in order and give an invalid one the first reason that applies:
 2. `unknown id`: `Points` is `off` and the id is not an `Id` of the default table.
 3. `no points`: `Points` is not `off` and is empty, holds no number, or holds a decimal number (`−2.5`, `−2,5`).
 4. `positive points`: `Points` is not `off` and a number other than `0` in it is not preceded by a minus sign (`−`, `-` or `–`, spaces allowed between the sign and the digits). `−10`, `-3 each, at most -9 in all`, `- 5`, `−5 / −10` and `0` are valid; `at most 3 times` is not.
-5. `tier mismatch`: the id is a default rule with tiers (`reviewer-confidence`, `size` and `migration` have two, `product-choice` has four: `cosmetic`, `visible`, `behavior`, `data`), its `Signal` is empty, and `Points` is neither one number without `/`, nor exactly as many parts separated by `/` as the rule has tiers, each part holding the tier's points and at most one more number, its cap (`−1 (at most −5 in all) / −3 (at most −9 in all) / −10 / −25`).
+5. `tier mismatch`: the id is a default rule with tiers (`reviewer-confidence`, `size` and `migration` have two, `product-choice` has four: `cosmetic`, `visible`, `behavior`, `data`), its `Signal` is empty, `Points` is not `off`, and `Points` is neither one number without `/`, nor exactly as many parts separated by `/` as the rule has tiers, each part holding the tier's points and at most one more number, its cap (`−1 (at most −5 in all) / −3 (at most −9 in all) / −10 / −25`).
 6. `no signal`: the id is not a default id and `Signal` is empty.
 7. `duplicate id`: an earlier valid row has the same id. Only a row valid on every reason above gets it; the first valid row of an id applies.
 
