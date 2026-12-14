@@ -1,6 +1,6 @@
 # Configuration
 
-Nothing about your project is hard-coded. `docs/agents/factory.yml` holds every setting in plain YAML, validated by [a JSON Schema](../skills/setup-factory/factory.schema.json): edit it by hand, or from [FactoryDeck](https://github.com/CGSeb/factorydeck) once it connects your repositories. The skills read your spec headings, your labels, your check command, your models and your language from it. What needs more than a value goes in `docs/agents/factory-notes.md`, one section each: notes on the checks, the commit convention, main branch protection and the rules for the reviewer. `docs/agents/git-host.md` holds the exact `gh` or `glab` command for each operation the skills name, so a CLI that changes a flag is fixed in one place. Keep an existing spec format; `setup-factory` maps it instead of replacing it.
+Nothing about your project is hard-coded. `docs/agents/factory.yml` holds every setting in plain YAML, validated by [a JSON Schema](../skills/setup-factory/factory.schema.json): edit it by hand, or from [FactoryDeck](https://github.com/CGSeb/factorydeck) once it connects your repositories. The skills read your spec headings, your labels, your check command, your models and your language from it. What needs more than a value goes in `docs/agents/factory-notes.md`, one section each: notes on the checks, the commit convention, main branch protection, the rules for the reviewer and the project's [serenity rules](#serenity-rules). `docs/agents/git-host.md` holds the exact `gh` or `glab` command for each operation the skills name, so a CLI that changes a flag is fixed in one place. Keep an existing spec format; `setup-factory` maps it instead of replacing it.
 
 The optional `project.name` is the name tools such as FactoryDeck show for the project; without it, they use the name of the repository's root folder. The skills do not read it.
 
@@ -155,6 +155,37 @@ Reproduced: failed on main
 ```
 
 `Root cause:` holds one sentence of at most 200 characters (cut with `…`), or `none`. `Reproduced:` is one of `failed on main`, `passed on main`, `did not run on main` and `no test`. A feature's report does not have them.
+
+## Serenity rules
+
+`build-feature` and `fix-bug` merge a pull request on their own only when its gates pass and its serenity score reaches `build.serenity_threshold`. The score starts at 100 and subtracts the points of each rule that applies, from [the default table](../skills/build-feature/serenity.md#2-score). A project changes those rules in a `## Serenity rules` section of `docs/agents/factory-notes.md`, with a table `| Id | Signal | Points |`. `setup-factory` writes `None.` under it and asks nothing: with `None.`, or no section at all, the default table applies. The gates, the threshold and the merge decision stay as they are.
+
+The ids of the default rules, in their order (tiers in brackets): `fixed-finding`, `blocker-major`, `rejected-finding`, `open-minor`, `reviewer-confidence` (`medium` / `low`), `product-choice` (`cosmetic` / `visible` / `behavior` / `data`), `partial-proof`, `undeclared-limit`, `unread-context`, `ci-fix`, `rerun`, `size` (more than 2000 / 4000 lines), `migration` (only new tables, columns or indexes / anything else), `dependency`, `shared-change`, `rebase-review`, `other`.
+
+Each row is one of four kinds:
+
+- A default id with a `Signal`: replaces that rule's signal and points.
+- A default id with an empty `Signal`: keeps the default signal and replaces its points. On a rule with tiers, one number applies to every tier and drops the default caps, or one number per tier, separated by `/`, replaces them in order (`−1 / −3 / −10 / −25` for `product-choice`).
+- A default id with `Points` `off`: removes that rule. When its signal occurs, the report still lists it with 0 points.
+- Any other id, with a `Signal`: adds a rule. It applies whenever its signal occurs, on top of any default rule the same fact fits. A signal that needs judgement is judged by the orchestrator from the diff, the gates and the reports.
+
+How the section is read: the first `## Serenity rules` heading of the file counts, and in it the first table whose first three header cells are `Id`, `Signal` and `Points` (any letter case). Any separator row (`---`, `:---`, `---:`) works, cells are trimmed, `\|` is a literal `|` inside a cell, columns after the third and anything else in the section are ignored, and one pair of backticks around an id is removed. A section with neither `None.` nor such a table uses the default table, and the report says `Project rules ignored: no table.`
+
+A row is valid when its id is 1 to 40 characters of `a-z`, `0-9` and `-`, starting with a letter; its `Points` is `off` (on a default id only), or a text holding at least one whole number, every number other than `0` preceded by a minus sign (`−10`, `-3 each, at most -9 in all`, `0`); an empty `Signal` on a rule with tiers has one number or one per tier; and a new id has a `Signal`. Points only deduct: a cap written without a sign, `at most 3 times`, makes the row invalid; write `at most −9 in all`. An invalid row is ignored (the default rule of its id still applies), the rest of the section applies, and the report names it with the first reason that fits: `invalid id`, `unknown id` (`off` on an id that is not a default one), `no points` (empty, no number, or a decimal), `positive points`, `tier mismatch`, `no signal`, `duplicate id` (the first valid row of an id wins).
+
+The rules are always read from the main branch, each time a pull request is scored: a branch that edits the section is scored by the rules already on main. List `docs/agents/` under `protected_paths` so that a person reviews every change of the rules.
+
+```markdown
+## Serenity rules
+
+| Id | Signal | Points |
+| --- | --- | --- |
+| rejected-finding | | −5 |
+| `migration` | | off |
+| auth-change | A file under `src/auth/` changes | −30 |
+```
+
+The report then lists `- −5 (project rule rejected-finding): …`, `- 0 (project rule migration, off): …` when a migration was added, and `- −30 (project rule auth-change): …`, with the line `Rules: project (1 changed, 1 added, 1 off).` after the `Review:` line.
 
 ## Requirements
 

@@ -21,3 +21,7 @@ What agents must know about this repository that `docs/agents/factory.yml` canno
 ## Reviewer rules
 
 <Project rules a reviewer must check that no tool enforces, one bullet each.>
+
+## Serenity rules
+
+<This project's changes to the serenity score that decides which pull requests merge without a person: a table `| Id | Signal | Points |` that changes a default rule, turns it `off` or adds one. The ids and the format are in `docs/configuration.md` and `skills/build-feature/serenity.md` of the factorydeck-skills plugin.>
