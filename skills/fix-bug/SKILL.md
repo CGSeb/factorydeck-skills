@@ -89,7 +89,7 @@ As `build-feature` steps 4 to 7, with these prompts and rules:
 
   With `reproduction.method` `without-fix`, add a line of its own after these two, in `people.language`: the fix is in test code, and its test failed on main's code with the fix left out.
 
-  When a model label was applied (`build-feature`, « Model labels »), the `Model:` line of serenity.md step 3 follows, after the `Reproduced:` line and that optional line, naming `the debugger` in place of `the worker`. The `Rules:` line and the `Project rule ignored:` lines of serenity.md step 3 come after the `Reproduced:` line, its optional line and the `Model:` lines.
+  When a model label was applied (`build-feature`, « Model labels »), the `Model:` line of serenity.md step 3 follows, after the `Reproduced:` line and that optional line, naming `the debugger` in place of `the worker`. The order of these lines and of the `Rules:` and `Project rule ignored:` lines is the one of serenity.md step 3.
 - **Plan again** (`build-feature` step 6) means step 1 of this file.
 - **Finish** (`build-feature` step 7): the table names, for each bug, its pull request, score and outcome, or the reason and the questions it waits on, and its factory folder.
 

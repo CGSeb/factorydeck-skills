@@ -94,6 +94,8 @@ When at least one of the worker and the reviewers ran on a model label (`SKILL.m
 
 When the project's section has at least one valid row, add a line of its own after the line holding `Review:` and after the `Model:` lines: `Rules: project (<c> changed, <a> added, <o> off).`, counting the valid rows by kind ([project-rules.md](project-rules.md)). Then one line `Project rule ignored: <name> (<reason>).` per invalid row, in the order of the table, or the line `Project rules ignored: no table.`; without a `Rules:` line, these take its place. These lines are in fixed English words and are not among the three lines above.
 
+After the deduction lines, the report's lines come in this order, each kind left out when it has nothing to say: the line holding `Gates:` and `Review:`; the gate remark lines; in `fix-bug`, its `Root cause:` and `Reproduced:` lines and their optional line; the `Model:` lines; the `Rules:` line; the `Project rule ignored:` lines or the `Project rules ignored: no table.` line.
+
 The shipper posts it and reads those three lines back; a new breakdown after CI is posted the same way, and the latest one is the one that counts.
 
 ## 4. Decide before the push
