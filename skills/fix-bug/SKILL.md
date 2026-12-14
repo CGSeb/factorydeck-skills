@@ -74,7 +74,7 @@ As `build-feature` steps 4 to 7, with these prompts and rules:
   | Root cause | the pull request body has a `## Root cause` section with content, and `root_cause.verdict` is `confirmed` |
 
   A failed gate refuses the merge and hands the pull request to the person, like every gate of serenity.md, with the gate's name and the reviewer's reason (the result, its excerpt and its `why`, or the verdict and its `why`) among the reasons. Every other gate and every line of the score stays as in serenity.md.
-- **Serenity report**: the breakdown of serenity.md, with two more lines right after its `Review:` line, each on its own line:
+- **Serenity report**: the breakdown of serenity.md, with two more lines after its `Review:` line and the gate remark lines, each on its own line:
 
   ```markdown
   Gates: all passed. Review: 1 round, confidence high.
