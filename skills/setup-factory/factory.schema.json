@@ -14,6 +14,24 @@
         { "type": "string", "minLength": 1 },
         { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 }, "minProperties": 1 }
       ]
+    },
+    "modelAliases": {
+      "description": "Optional. Lowercase issue model aliases mapped to literal models by coding agent ID.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9._:/\\[\\]-]{0,99}(?![\\s\\S])",
+        "not": { "const": "session-default" }
+      },
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": { "$ref": "#/$defs/nonEmpty" },
+        "additionalProperties": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/\\[\\]-]{0,99}(?![\\s\\S])"
+        }
+      }
     }
   },
   "properties": {
@@ -109,7 +127,8 @@
             "reviewer": { "$ref": "#/$defs/model" },
             "shipper": { "$ref": "#/$defs/model" }
           }
-        }
+        },
+        "model_aliases": { "$ref": "#/$defs/modelAliases" }
       }
     },
     "people": {

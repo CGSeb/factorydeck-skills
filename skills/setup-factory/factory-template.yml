@@ -55,6 +55,11 @@ agents:
     worker: session-default
     reviewer: session-default
     shipper: session-default
+  # Optional. Resolve issue model labels by the coding agent running the batch.
+  # model_aliases:
+  #   standard:
+  #     claude-code: sonnet
+  #     codex: session-default
 
 people:
   # Language of issue comments, questions, pull request bodies and score reports.

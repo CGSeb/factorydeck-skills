@@ -153,21 +153,27 @@ If FactoryDeck tracks this repository, point the person to the batch's cost per 
 
 ## Model labels
 
-An issue can choose the model of its worker (or debugger) and its reviewers with a **model label** such as `model:sonnet`, instead of their model in `agents.models`. The shipper (step 4b) and the spec check (step 1b) always run on their model of `agents.models`, whatever the issue's labels.
+Both `build-feature` and `fix-bug` use this rule. An issue can choose the model of its worker or debugger and its reviewers with a **model label** such as `model:standard`. Shippers and spec checks (including bug checks) always use their role in `agents.models`.
 
-- The prefix is `issues.model_label_prefix`, `model:` when absent. A model label is a label of the issue whose name starts with the prefix, compared without letter case, and that is not equal, without letter case, to a value of `issues.labels` or to `bugs.label`. The **model name** is the rest of the label, trimmed, with its letter case kept (`Model:Sonnet` gives `Sonnet`).
-- A model name is valid when it is 1 to 100 ASCII letters, digits, `.`, `-`, `_`, `:`, `/`, `[` and `]`, starting with a letter or a digit. Anything else is an invalid model label. `session-default` (any letter case) means the session's model, as in `agents.models`. The name is never checked against a list of models.
-- **Right before every start of a worker, a reviewer or a fresh worker** (step 2, step 4, the conflict of step 4b, and every « Fresh agent instead of a message » of [coding-agents.md](coding-agents.md), review findings and CI fixes included), read the issue's labels (**Read an issue**) and pick the role's model:
-  - exactly one valid model name among the model labels (labels equal without letter case count as one, the first in the order **Read an issue** gives; its spelling is kept): that name, whatever `agents.models` says for the role, `session-default` included;
-  - no model label: the role's model of `agents.models`;
-  - two or more names that differ without letter case, or an invalid model label: the role's model of `agents.models`, and tell the person in one line `Issue <reference>: <reason>; using the configured models.`, where `<reason>` is `several model labels (<label>, <label>)` or `invalid model label <label>`. The build goes on: no label moves, no comment on the issue;
-  - **Read an issue** fails: the role's model of `agents.models`, and `Issue <reference>: could not read its labels; using the configured models.` The build goes on.
-- Each warning is told once per issue per batch, and again only when the issue's set of model labels changes. An agent already running keeps its model; a label added or removed applies from the next agent started.
-- The model name is passed as written to the agent that runs you (« Start an agent on the model of its role » of [coding-agents.md](coding-agents.md)); with several agents in `agents.used`, it applies to whichever runs the batch and is never mapped per agent.
-  - When the agent cannot choose a subagent's model, or you run the roles yourself (« Without background agents »), the role runs on the session's model, and tell the person once per issue: `Issue <reference>: model label <label> not applied, this agent cannot choose a subagent's model.`
-  - When the agent refuses the name (the start call is rejected, or the agent ends on a model error before doing any work), start that role again on its model of `agents.models` and tell the person `Issue <reference>: model <name> of label <label> refused (<error>); using the configured models.` The build goes on, and the later starts of that issue in the batch use `agents.models` until its set of model labels changes.
-- The model label is not a flow label: no skill adds, removes or moves it, and it changes neither which issues are buildable nor their order. Your own model is the session's: the label does not change it.
-- Record the model of each worker, debugger and reviewer start in the branch's factory folder (`models.md`, one line per start: role, model name, label or `configured`). The score report of an issue where at least one of those roles ran on a model label carries the line of [serenity.md](serenity.md) step 3.
+**Read an issue** right before every fresh worker, debugger or reviewer start. This includes new review rounds, restarts for findings, failed checks or CI, rebase conflicts, and « Fresh agent instead of a message » in [coding-agents.md](coding-agents.md). The issue read for the move to review can serve for that reviewer start. An agent already running keeps its model.
+
+1. Find the model labels. Use `issues.model_label_prefix` (`model:` when absent). Match the prefix and exclude labels equal to any value of `issues.labels` or `bugs.label`, all without letter case. Strip the prefix and trim the rest, preserving its spelling. Names are valid when they have 1 to 100 ASCII letters, digits, `.`, `-`, `_`, `:`, `/`, `[` and `]`, starting with a letter or digit.
+2. Pick the name before looking at aliases. Names equal ignoring case count as one, using the spelling and label from the first occurrence in **Read an issue**. Use the role's configured model if there is no model label. Use it with a warning if the read failed (`could not read its labels`), any name is invalid (`invalid model label <label>`), or several names differ ignoring case (`several model labels (<label>, <label>)`).
+3. Resolve one valid name:
+   - `session-default`, in any case, selects the session's model.
+   - Look for the lowercase name in `agents.model_aliases`. With no alias at that key, use the literal name in its original spelling. This includes provider names such as `sonnet`, `opus` and `haiku`.
+   - For a configured alias, look up the ID of the coding agent actually running the batch, regardless of its position in `agents.used`. Use that entry as a literal model name or `session-default`. Resolve only once: a mapped name that is also an alias stays literal.
+   - If the alias has no entry for the current agent, use this role's configured model and warn with `model alias <alias> has no entry for <agent>`. Pass only the configured fallback to the agent.
+
+A configured fallback uses this role's value in `agents.models`, selecting the current agent's entry when the value is a map. Report each warning once per issue and set of model labels per batch, in one line `Issue <reference>: <reason>; using the configured models.` A failed read has its own warning and leaves the last observed set intact.
+
+Start the role with the selected model (« Start an agent on the model of its role » in [coding-agents.md](coding-agents.md)). If the agent cannot choose a subagent's model or you run the roles yourself, use the session's model. When that prevents applying a model label, say once per issue `Issue <reference>: model label <label> not applied, this agent cannot choose a subagent's model.`
+
+When a selected label model is refused (the start call is rejected or the agent ends on a model error before doing any work), warn with `model <name> of label <label> refused (<error>)` and retry on the configured role model. Use the configured models for subsequent starts on that issue while the same set of model labels remains. Read labels again before the retry, as for any fresh start. When a different set is observed, resolve it normally, including on that retry.
+
+Model labels do not change the issue's place in the queue or the orchestrator's model. Leave all existing model labels on the issue as they are.
+
+Record each worker, debugger and reviewer start in the branch's factory folder (`models.md`, one line per start: role, model name, label or `configured`). For an applied alias, record the model it selected and the original issue label. Record a configured fallback as `configured`. When a role ran on a label model, include the line of [serenity.md](serenity.md) step 3.
 
 ## Rules
 

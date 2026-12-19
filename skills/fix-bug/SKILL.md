@@ -36,6 +36,8 @@ A report whose body has the checked line (`specs.format.checked_line`) was check
 
 ## 2. Start the debuggers
 
+Use [the shared model-label rule](../build-feature/SKILL.md#model-labels) before every fresh debugger or reviewer start, including restarts in step 4.
+
 A run that ends when your turn ends starts its agents otherwise: « In a non-interactive run » of [coding-agents.md](../build-feature/coding-agents.md).
 
 For each bug, create its worktree as in `build-feature` step 2, on a branch that follows `bugs.branch_name`, from an up-to-date `<main>`. A bug that comes back to the queue after a hand-over keeps the worktree and the branch of its last attempt: reuse them, after `git -C <worktree> rebase origin/<main>` (a conflict: remove nothing, and tell the person). Then start one background agent per bug, all together, on `agents.models.worker` or the issue's model label (`build-feature`, « Model labels »), with this prompt:

@@ -84,10 +84,35 @@ An issue can run its worker (or debugger) and its reviewers on another model tha
 
 - A **model label** is a label of the issue that starts with the prefix, ignoring letter case, and is not one of `issues.labels` or `bugs.label`. The **model name** is the rest of the label, trimmed (`model:sonnet` gives `sonnet`); `session-default` means the session's model.
 - It changes only the worker or debugger and the reviewers, each time one starts. The shipper and the spec check always use `agents.models`.
-- The name is passed as written to the agent's subagent call, and must be one it accepts: Claude Code's `Agent` `model` parameter takes its aliases such as `sonnet`, and a full model id may be refused, as in `agents.models`. An agent that cannot choose a subagent's model keeps the session's model.
-- With several different model labels, an invalid one, a refused name or an unreadable issue, the skills use `agents.models`, tell you in one line, and carry on. No skill adds, removes or moves a model label.
+- Without a configured alias, the name is passed as written and must be one the agent accepts. An agent that cannot choose a subagent's model keeps the session's model.
+- With several different model labels, an invalid one, a refused model or an unreadable issue, builds and fixes use `agents.models`, tell you in one line, and carry on. They leave existing model labels alone.
 - `write-spec` may recommend a model when it writes a spec, and `report-bug` when it opens a bug (one agent in `agents.used`, a configured worker model it can rank, GitHub or GitLab): once you agree, the skill creates the label and adds it to the issue. Neither changes a model label later.
 - The score report adds a line `Model: <name> (label <label>) for <roles>.` when a model label was applied.
+
+Set optional `agents.model_aliases` to use the same label across coding agents. For example, `model:standard` selects `sonnet` for a Claude Code batch and `gpt-6.2-sol` for a Codex batch. Use the literal model IDs that your agents accept. The IDs below are illustrative.
+
+```yaml
+agents:
+  model_aliases:
+    light:
+      claude-code: haiku
+      codex: gpt-6-luna
+    standard:
+      claude-code: sonnet
+      codex: gpt-6.2-sol
+    advanced:
+      claude-code: opus
+      codex: gpt-6.3-astra
+```
+
+Alias keys and mapped names use the [model name syntax](../skills/build-feature/SKILL.md#model-labels). Keys must be lowercase, and `session-default` is reserved as a value. Each alias maps at least one coding agent ID to a literal model name or `session-default`. Builds and fixes look up the agent running the batch, even when it is listed second in `agents.used`. When an alias omits that agent, they warn once per issue and label set in the batch and use the configured model of each role. Alias lookup runs once. Names such as `haiku`, `sonnet` and `opus` keep their literal meaning unless you explicitly define them as aliases.
+
+### Rolling out aliases
+
+1. Pause automatic builds and fixes.
+2. Deploy the updated skills and the project's `agents.model_aliases` map.
+3. Migrate existing issue labels separately. With the example above, replace `model:haiku` with `model:light`, `model:sonnet` with `model:standard` and `model:opus` with `model:advanced`. Use your configured prefix if it differs.
+4. Verify that queued issues have no conflicting or obsolete model labels, then resume automatic builds and fixes.
 
 ## Where specs and context live
 
