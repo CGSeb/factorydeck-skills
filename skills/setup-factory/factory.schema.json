@@ -15,6 +15,21 @@
         { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 }, "minProperties": 1 }
       ]
     },
+    "reasoningEffortName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,31}(?![\\s\\S])"
+    },
+    "roleReasoningEffort": {
+      "oneOf": [
+        { "$ref": "#/$defs/reasoningEffortName" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^\\S+(?![\\s\\S])" },
+          "additionalProperties": { "$ref": "#/$defs/reasoningEffortName" }
+        }
+      ]
+    },
     "modelAliases": {
       "description": "Optional. Lowercase issue model aliases mapped to literal models by coding agent ID.",
       "type": "object",
@@ -128,7 +143,18 @@
             "shipper": { "$ref": "#/$defs/model" }
           }
         },
-        "model_aliases": { "$ref": "#/$defs/modelAliases" }
+        "model_aliases": { "$ref": "#/$defs/modelAliases" },
+        "reasoning_effort": {
+          "description": "Optional reasoning effort per subagent role. Missing values and session-default use the agent's default.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "spec_check": { "$ref": "#/$defs/roleReasoningEffort" },
+            "worker": { "$ref": "#/$defs/roleReasoningEffort" },
+            "reviewer": { "$ref": "#/$defs/roleReasoningEffort" },
+            "shipper": { "$ref": "#/$defs/roleReasoningEffort" }
+          }
+        }
       }
     },
     "people": {

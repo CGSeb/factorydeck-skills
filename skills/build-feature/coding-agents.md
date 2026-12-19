@@ -13,6 +13,24 @@
 
 Other agents (GitHub Copilot, Gemini CLI, Cursor, …): use their subagent or delegation feature when it can run a prompt in a given directory and return its final message; otherwise use the fallbacks.
 
+## Reasoning effort at launch
+
+Use `agents.reasoning_effort` from `docs/agents/factory.yml` for every fresh subagent in `build-feature` and `fix-bug`. Select `spec_check` for either check, `worker` for the worker or debugger, `reviewer` for each reviewer and `shipper` for the shipper. Use the role's string directly, or the entry for the coding agent running the batch when the role has a map. If the setting, role or agent entry is absent, or the value is `session-default`, omit the override without a warning.
+
+Choose the model and effort independently. An issue model label changes only the model. Apply the effort to the child invocation alone. Leave the parent session, global configuration and environment variables alone. A resumed subagent keeps its original effort.
+
+| Coding agent | Per-launch effort option |
+| --- | --- |
+| Claude Code | `effort` on a non-fork `Agent` call when the installed tool exposes it (v2.1.292 or later). The model determines the available effort levels. An existing `CLAUDE_CODE_EFFORT_LEVEL` takes precedence. [Claude Code subagents](https://code.claude.com/docs/en/sub-agents#choose-an-effort-level) |
+| Codex | `reasoning_effort` on `spawn_agent` when the active tool schema exposes it. The model and tool determine the supported levels. [Codex spawn tool schema](https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/handlers/multi_agents_spec.rs) |
+| Others | Use a documented per-launch effort option exposed by the active subagent tool. |
+
+- If the requested override cannot take effect, including when there is no per-launch option or you run the role yourself, omit it and use the normal launch or in-session fallback.
+- If the launch explicitly rejects the effort before work starts, retry that launch once with the same model and only the effort override removed.
+- If the launch reports a model error before work starts, follow [the model refusal rule](SKILL.md#model-labels). Keep the selected effort for the model retry unless it was already dropped in this launch sequence.
+- Once work starts, handle a failure as a failure of that role. Never retry it as a launch rejection.
+- If the requested override is unavailable, rejected or confirmed to have been ignored, tell the person once per role per issue per batch: `Issue <reference>: <role> reasoning effort <effort> not applied (<reason>).` Only report an effective effort when the agent confirms it.
+
 ## Codex: the first line of the prompt
 
 `spawn_agent` has no description field, and FactoryDeck reads a Codex subagent's role and issue from the first line of its prompt. Every `spawn_agent` call, for every role, therefore gives its prompt as a plain-text message:

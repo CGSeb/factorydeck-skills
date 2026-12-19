@@ -13,6 +13,8 @@ You are the **orchestrator** of `build-feature`, for bug issues. You never write
 
 Give every agent a short description that names its role and its issue as `<reference>`, and nothing else: `check-bug <reference>`, `Debug <reference>`, `Review <reference>` (every round), `Ship <reference>`.
 
+Apply [the reasoning effort rule](../build-feature/coding-agents.md#reasoning-effort-at-launch) at every fresh subagent start in this workflow, including bug checks, debuggers, reviewers, shippers and launch retries.
+
 ## 0. Check the machine, 1a. Clean up merged work
 
 As `build-feature` steps 0 and 1a.
