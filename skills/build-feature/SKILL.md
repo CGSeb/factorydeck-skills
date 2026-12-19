@@ -15,6 +15,8 @@ You are the **orchestrator**. You never write feature code: you plan, start one 
 
 Give every agent you start a short description that names its role and its issue as `<reference>`, and nothing else: `check-spec <reference>`, `Worker for <reference>`, `Review <reference>` (every round), `Ship <reference>`. Claude Code records that description with the agent's transcript; for Codex, the description is the first line of the prompt ([coding-agents.md](coding-agents.md)). FactoryDeck reads its role and its issue there, and the branch an agent records is the one it was started from (`<main>`), not its worktree's. Write no `Work item:` line yourself while agents run: your own work is shared among their issues.
 
+Apply [the reasoning effort rule](coding-agents.md#reasoning-effort-at-launch) at every fresh subagent start in this workflow, including spec checks, workers, reviewers, shippers and launch retries.
+
 ## 0. Check the machine
 
 When `checks.services.check` in `docs/agents/factory.yml` is not `none`, run it before anything else, even before cleaning up:

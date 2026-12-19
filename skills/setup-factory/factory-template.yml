@@ -60,6 +60,11 @@ agents:
   #   standard:
   #     claude-code: sonnet
   #     codex: session-default
+  # Optional. Roles are spec_check, worker, reviewer and shipper.
+  # Each takes a single effort name or a map by coding agent ID.
+  # reasoning_effort:
+  #   shipper:
+  #     codex: low
 
 people:
   # Language of issue comments, questions, pull request bodies and score reports.

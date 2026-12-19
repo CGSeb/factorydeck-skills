@@ -45,6 +45,6 @@ What the `factorydeck` CLI does for each agent, for a project with a dashboard (
 
 ## Subagents
 
-`build-feature` starts background agents. How each agent does it is in `build-feature/coding-agents.md`; there is nothing to set up, except:
+`build-feature` and `fix-bug` start subagents. For supported per-launch effort options and fallback behaviour, see [Reasoning effort at launch](../build-feature/coding-agents.md#reasoning-effort-at-launch). Effort overrides require no settings changes. Background agents have one setup requirement:
 
 - **Codex**: subagents need `multi_agent` enabled in `~/.codex/config.toml` (or under `$CODEX_HOME`): `[features]` then `multi_agent = true`. Offer to add it.

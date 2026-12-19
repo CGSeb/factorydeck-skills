@@ -114,6 +114,21 @@ Alias keys and mapped names use the [model name syntax](../skills/build-feature/
 3. Migrate existing issue labels separately. With the example above, replace `model:haiku` with `model:light`, `model:sonnet` with `model:standard` and `model:opus` with `model:advanced`. Use your configured prefix if it differs.
 4. Verify that queued issues have no conflicting or obsolete model labels, then resume automatic builds and fixes.
 
+## Subagent reasoning effort
+
+Use optional `agents.reasoning_effort` to set effort by role in `build-feature` and `fix-bug`. The roles are `spec_check` for either kind of check, `worker` for a worker or debugger, `reviewer` for each reviewer and `shipper` for each shipper. For example, this fragment requests low effort only for Codex shippers.
+
+```yaml
+agents:
+  reasoning_effort:
+    shipper:
+      codex: low
+```
+
+A role accepts a single effort name or a map from coding agent ID to effort name. The agent running the batch supplies the map key. Names are 1 to 32 ASCII characters, starting with a lowercase letter and continuing with lowercase letters, digits, underscores or hyphens. The selected tool determines which names it supports. Leave the section, role or agent entry out, or use `session-default`, to omit the override without a warning.
+
+The skills select effort for each fresh subagent independently of its model and keep the original effort when resuming an agent. If the selected tool cannot apply an override, the skills report it once per role per issue per batch. If a launch explicitly rejects the effort before work starts, they retry once with the same model and omit the effort override. See the [coding-agent guide](../skills/build-feature/coding-agents.md#reasoning-effort-at-launch) for supported options and fallback behaviour.
+
 ## Where specs and context live
 
 A feature spec lives in one place for the whole project, set by `specs.location`:
