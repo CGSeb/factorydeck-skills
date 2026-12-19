@@ -4,7 +4,7 @@
 
 | Need | Claude Code | Codex | Without it |
 | --- | --- | --- | --- |
-| **Start a background agent** with a prompt and its description (`SKILL.md`) | `Agent` tool with `run_in_background: true` and the description in `description` | `spawn_agent` (needs `multi_agent = true` under `[features]` in Codex's `config.toml`), the prompt given as a plain-text message whose first line is the description, alone, and which goes on from the second line (« Codex: the first line of the prompt » below) | Run the role yourself, one issue at a time (see below) |
+| **Start a background agent** with a prompt and its description (`SKILL.md`) | `Agent` tool with `run_in_background: true` and the description in `description` | `spawn_agent` (needs `multi_agent = true` under `[features]` in Codex's `config.toml`), with the description written as its `task_name` (`review_12`) and as the first line of its prompt (« Codex: the task name » below) | Run the role yourself, one issue at a time (see below) |
 | **Start several at once** | several `Agent` calls in one message | several `spawn_agent` calls in one response | One at a time |
 | **Wait for a report** | you are notified when one finishes; never poll | `wait_agent` | — |
 | **Write to an agent that already reported** | `SendMessage` with its id | send it input if the installed Codex can; otherwise the fallback | Start a fresh agent with the same role, worktree and the message (see below) |
@@ -31,12 +31,22 @@ Choose the model and effort independently. An issue model label changes only the
 - Once work starts, handle a failure as a failure of that role. Never retry it as a launch rejection.
 - If the requested override is unavailable, rejected or confirmed to have been ignored, tell the person once per role per issue per batch: `Issue <reference>: <role> reasoning effort <effort> not applied (<reason>).` Only report an effective effort when the agent confirms it.
 
-## Codex: the first line of the prompt
+## Codex: the task name
 
-`spawn_agent` has no description field, and FactoryDeck reads a Codex subagent's role and issue from the first line of its prompt. Every `spawn_agent` call, for every role, therefore gives its prompt as a plain-text message:
+Codex encrypts the prompt of a subagent in its logs, so FactoryDeck reads the role and the issue of a Codex subagent from `task_name`. Every `spawn_agent` call, for every role, sets `task_name` to the agent's description from `SKILL.md`, written this way:
 
-- **First line**: the agent's description from `SKILL.md`, and nothing else (`Worker for #12`, `Review #12`, `Ship #12`, `check-spec #12`, `Debug #12`, `check-bug #12`): no « You are », no Markdown, no trailing punctuation, at most 120 characters (the line is cut there). The issue reference is written as in the description (`#12`, or a tracker key such as `ENG-12`).
-- **From the second line**: the prompt the step gives.
+| Description | `task_name` for `#12` | `task_name` for `ENG-12` |
+| --- | --- | --- |
+| `Worker for <reference>` | `worker_for_12` | `worker_for_eng_12` |
+| `Review <reference>` | `review_12` | `review_eng_12` |
+| `Ship <reference>` | `ship_12` | `ship_eng_12` |
+| `Debug <reference>` | `debug_12` | `debug_eng_12` |
+| `check-spec <reference>` | `check_spec_12` | `check_spec_eng_12` |
+| `check-bug <reference>` | `check_bug_12` | `check_bug_eng_12` |
+
+- **Always the issue, never the role alone**: `review` or `worker` ties the agent to no issue. Add no other word: `review_12_retry` is not read.
+- **A later agent of the same role and issue** (a second review round, a fresh worker, a launch retry) adds its number, from 2: `review_12_2`, then `review_12_3`. Codex refuses a name that is already taken.
+- **The first line of the prompt** is still the description (`Review #12`), alone, as plain text; the prompt the step gives starts on the second line. A Codex whose `spawn_agent` has no `task_name` is read from that line.
 
 ## Every role
 
@@ -69,7 +79,7 @@ Some runs end when your turn ends (`claude --print`, `codex exec`): a background
 
 In such a run, as the orchestrator:
 
-- **Start every agent in the foreground** and wait for its result before going on. Claude Code: the `Agent` tool without `run_in_background: true` (set it to `false` where the tool starts agents in the background by default). Codex: `spawn_agent` (the prompt's first line is still the description, « Codex: the first line of the prompt »), then `wait_agent` until it finishes. Another agent: the form of delegation that returns the result within your turn, or « Without background agents » when it has none.
+- **Start every agent in the foreground** and wait for its result before going on. Claude Code: the `Agent` tool without `run_in_background: true` (set it to `false` where the tool starts agents in the background by default). Codex: `spawn_agent` (named as « Codex: the task name » says), then `wait_agent` until it finishes. Another agent: the form of delegation that returns the result within your turn, or « Without background agents » when it has none.
 - **One issue after another:** take an issue as far as `SKILL.md` goes without a person before you start the next issue's first agent. Only the parallelism of `build.parallel_workers` is lost. Each agent is still a fresh, separate agent with its own description, so the review stays independent: it costs no points, and the score breakdown says nothing about it.
 - **A message to an agent that already reported** goes through the table's way only when the answer comes back within your turn (Codex: send it input, then `wait_agent`). Claude Code's `SendMessage` resumes the agent in the background: start a « Fresh agent instead of a message » in the foreground.
 - **Run your own long commands in the foreground** too, as the other roles do (« Wait for a long command »).

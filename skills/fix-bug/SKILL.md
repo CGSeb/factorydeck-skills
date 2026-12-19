@@ -11,7 +11,7 @@ You are the **orchestrator** of `build-feature`, for bug issues. You never write
 
 `<skill dir>` is the folder of this file and `<build dir>` the `build-feature` folder beside it (`<skill dir>/../build-feature`): give both to every agent you start. A bug's report is the body of its issue, whatever `specs.location` says, read with **Read an issue**. Its criterion is its expected section (`bugs.format.sections.expected`): what the fix must make true.
 
-Give every agent a short description that names its role and its issue as `<reference>`, and nothing else: `check-bug <reference>`, `Debug <reference>`, `Review <reference>` (every round), `Ship <reference>`.
+Give every agent a short description that names its role and its issue as `<reference>`, and nothing else: `check-bug <reference>`, `Debug <reference>`, `Review <reference>` (every round), `Ship <reference>`. For Codex, it goes in `task_name` ([the task name](../build-feature/coding-agents.md#codex-the-task-name)).
 
 Apply [the reasoning effort rule](../build-feature/coding-agents.md#reasoning-effort-at-launch) at every fresh subagent start in this workflow, including bug checks, debuggers, reviewers, shippers and launch retries.
 
