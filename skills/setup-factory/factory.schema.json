@@ -8,6 +8,7 @@
   "additionalProperties": false,
   "$defs": {
     "nonEmpty": { "type": "string", "minLength": 1 },
+    "roleAgent": { "enum": ["codex", "claude-code"] },
     "model": {
       "description": "A model name, session-default, or one name per coding agent.",
       "oneOf": [
@@ -126,12 +127,36 @@
     },
     "agents": {
       "type": "object",
+      "allOf": [
+        {
+          "if": { "required": ["by_role"], "properties": { "by_role": { "minProperties": 1 } } },
+          "then": { "properties": { "used": { "prefixItems": [{ "$ref": "#/$defs/roleAgent" }] } } }
+        },
+        {
+          "if": { "properties": { "used": { "not": { "contains": { "const": "codex" } } } } },
+          "then": { "properties": { "by_role": { "additionalProperties": { "not": { "const": "codex" } } } } }
+        },
+        {
+          "if": { "properties": { "used": { "not": { "contains": { "const": "claude-code" } } } } },
+          "then": { "properties": { "by_role": { "additionalProperties": { "not": { "const": "claude-code" } } } } }
+        }
+      ],
       "required": ["used", "instructions_file", "skills_folder", "models"],
       "additionalProperties": false,
       "properties": {
         "used": { "type": "array", "items": { "$ref": "#/$defs/nonEmpty" }, "minItems": 1, "uniqueItems": true },
         "instructions_file": { "$ref": "#/$defs/nonEmpty" },
         "skills_folder": { "$ref": "#/$defs/nonEmpty" },
+        "by_role": {
+          "description": "Optional coding agent overrides. Missing roles inherit the orchestrator.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "worker": { "$ref": "#/$defs/roleAgent" },
+            "reviewer": { "$ref": "#/$defs/roleAgent" },
+            "shipper": { "$ref": "#/$defs/roleAgent" }
+          }
+        },
         "models": {
           "type": "object",
           "required": ["spec_check", "worker", "reviewer", "shipper"],

@@ -13,9 +13,68 @@
 
 Other agents (GitHub Copilot, Gemini CLI, Cursor, …): use their subagent or delegation feature when it can run a prompt in a given directory and return its final message; otherwise use the fallbacks.
 
+## Role assignments
+
+At batch start, before cleanup, claims or resumed work, read `agents` once from the trusted starting checkout. Keep this snapshot for every launch, even after a merge. Never take replacements from a worker branch. The invoking agent orchestrates interactively. On a runner use the job's saved orchestrator (first `used` ID at queue time). Only the orchestrator claims, scores and decides merges. Both checks stay on its existing `spec_check` settings.
+
+Validate `agents.by_role` in order. Stop at the first error with `Invalid agents.by_role: <reason>`, naming the offending key or value.
+
+1. Absent means inherit all. Otherwise require a YAML mapping (including flow syntax). Reject null, lists and scalars. Inspect original keys before YAML can collapse duplicates, including duplicate `by_role`.
+2. Accept only `worker` (builder or debugger), `reviewer`, `shipper`, each at most once. Reject unknown or repeated keys before inspecting values.
+3. In worker, reviewer, shipper order require each present value to be exactly the string `codex` or `claude-code` and listed in `agents.used`. Reject null, empty, padded, case variants and composite values. Never trim or coerce.
+4. Only for a nonempty mapping, require both the first used ID and the actual orchestrator to be one of those two IDs. Otherwise retain all existing agent support and fallbacks.
+
+For each explicit role in that order, check availability before claiming anything. A failed check below means `Cannot start <role> with <agent>: <reason>`. On a runner require the assigned ID as a whole comma-separated field, including for the orchestrator itself. With `agent` already validated:
+
+```sh
+if [ -n "${FACTORYDECK_JOB_ID:-}" ]; then
+  case ",${FACTORYDECK_ROLE_AGENTS:-}," in
+    *,"$agent",*) ;;
+    *) exit 1 ;;
+  esac
+fi
+```
+
+For a different agent also check the fixed CLI is executable on the host's trusted PATH and usable with existing permissions and login (Codex `codex login status`, Claude Code `claude auth status` where supported, suppress account details). Interactive sessions need no runner variable. Stop on the first unavailable target. Leave all issues untouched on preflight failure. Never substitute another agent.
+
+### Dispatch
+
+Apply this routing to steps 2 through 5 of both workflows, including findings, final-round notes, failed checks, CI fixes, rebases, conflicts and shipping retries. Missing roles inherit the orchestrator. Use native delegation and the table above for the same agent. The in-session fallback applies only to roles on that agent.
+
+- Keep the session ID, agent, model and effort together per issue and role. A message resumes that exact session. When unreachable or already exited, use [the fresh handoff](#fresh-agent-instead-of-a-message) with the assigned agent, same worktree, latest findings or failure and the proper role file (debugger for bugs). Each review round and each shipper starts fresh.
+- For every fresh launch select the scalar model or the role agent's map entry, then apply [Model labels](SKILL.md#model-labels) and [Reasoning effort](#reasoning-effort-at-launch). Omit absent entries and `session-default` (the target's own default). With any overrides print `Issue <reference>: <role> requested <agent> / <model>` just before each role launch, including retries, using `session-default` for omission. Keep checks unchanged.
+
+### External roles
+
+For a different agent launch one fresh foreground process in the existing issue worktree under the host's cancellation and lifetime limits. Keep the process tree attached. Use the same permissions or narrower, existing login and trusted executable. Never enable bypass flags, change global settings, add credentials or expose secrets. If the boundary cannot be maintained, fail the launch.
+
+Pass only the step's description, role prompt, issue context and required handoff material via stdin. Give absolute trusted role file paths and the existing branch and worktree. Keep review blind. Specify one role only, no recursive batch, claim, new branch or extra pull request. Only the assigned ship task may open the planned pull request. On retry check for an existing one first. Ask for the role's exact report followed by a separate final attribution line `Work item: <reference> (<role>)` using `builder`, `debugger`, `reviewer` or `shipper`. This line alone follows the role's closing block.
+
+Use fresh private absolute paths outside the checkout for input (`prompt`), final answer (`answer`) and diagnostics (`errors`). Check per-launch option support first. Use empty strings for omitted options and apply the effort fallback below if unsupported. Validate effort names against the setup schema before forming the config argument. Pass arguments literally, never evaluate project text. Run this as a separate shell command with the resolved values bound as data:
+
+```sh
+umask 077
+cd "$worktree" || exit 1
+set --
+[ -z "$model" ] || set -- --model "$model"
+case "$agent" in
+  codex) # Claude Code to Codex
+    [ -z "$effort" ] || set -- "$@" -c "model_reasoning_effort=\"$effort\""
+    exec codex exec "$@" --output-last-message "$answer" - <"$prompt" >/dev/null 2>"$errors" ;;
+  claude-code) # Codex to Claude Code
+    [ -z "$effort" ] || set -- "$@" --effort "$effort"
+    exec claude --print --output-format text "$@" <"$prompt" >"$answer" 2>"$errors" ;;
+  *) exit 1 ;;
+esac
+```
+
+Wait for exit. Keep diagnostics private, including on failure. Only explicit pre-work model or effort rejections qualify for the retries below. On success verify the attribution, separate it from the report and validate the role's closing block. Save the report verbatim through step 2's numbered files. Remove private scratch files after handling the result. A successful review with findings follows step 4, including final-round human review.
+
+For a native or external role, on login failure, nonzero exit, missing or invalid report or unavailable target after claim, stop this issue immediately. A failed review never permits shipping. For an unavailable assignment report `Cannot start <role> with <agent>: <reason>`. As orchestrator, **Read an issue**, **Move an issue's state** from working or review to blocked and **Comment on an issue** once, doing only what remains undone. Give a sanitized reason (role, agent and failure category), never raw diagnostics. Keep the worktree and reports, tell the person and continue unrelated issues. On user interruption cancel and reap children through the host, clean up private scratch files and follow normal cancellation without blocking, retrying or launching further work.
+
 ## Reasoning effort at launch
 
-Use `agents.reasoning_effort` from `docs/agents/factory.yml` for every fresh subagent in `build-feature` and `fix-bug`. Select `spec_check` for either check, `worker` for the worker or debugger, `reviewer` for each reviewer and `shipper` for the shipper. Use the role's string directly, or the entry for the coding agent running the batch when the role has a map. If the setting, role or agent entry is absent, or the value is `session-default`, omit the override without a warning.
+Use `agents.reasoning_effort` from `docs/agents/factory.yml` for every fresh subagent in `build-feature` and `fix-bug`. Select `spec_check` for either check, `worker` for the worker or debugger, `reviewer` for each reviewer and `shipper` for the shipper. Use the role's string directly, or the entry for the selected role agent when the role has a map. If the setting, role or agent entry is absent, or the value is `session-default`, omit the override without a warning.
 
 Choose the model and effort independently. An issue model label changes only the model. Apply the effort to the child invocation alone. Leave the parent session, global configuration and environment variables alone. A resumed subagent keeps its original effort.
 
@@ -69,7 +128,7 @@ Workers, debuggers, reviewers and shippers follow these rules from their first c
 
 ## Fresh agent instead of a message
 
-The worktree and the pull request body file hold the worker's state. A fresh worker given « You are resuming issue <reference> in worktree `<path>`. Read `<skill dir>/worker.md`, then the pull request body at `<path to body>` and `git log origin/<main>..HEAD`, then handle this: <the message> » picks up where the last one stopped. It costs a re-read of the issue and the diff, not a rebuild. It starts on the model of its role, the issue's model label included (« Model labels » of `SKILL.md`).
+For a bug substitute `<skill dir>/debugger.md` for the worker file in this handoff. The worktree and the pull request body file hold the worker's state. A fresh worker given « You are resuming issue <reference> in worktree `<path>`. Read `<skill dir>/worker.md`, then the pull request body at `<path to body>` and `git log origin/<main>..HEAD`, then handle this: <the message> » picks up where the last one stopped. It costs a re-read of the issue and the diff, not a rebuild. It starts on the model of its role, the issue's model label included (« Model labels » of `SKILL.md`).
 
 Its description is its role's, never one that names what it was started for, such as « Rework » or « Rebase »: `Worker for <reference>` (`Debug <reference>` in `fix-bug`) for review findings, CI fixes and the conflict of step 4b. The shipper that rebases a pull request in step 5 is `Ship <reference>` in the same way.
 
@@ -79,7 +138,7 @@ Some runs end when your turn ends (`claude --print`, `codex exec`): a background
 
 In such a run, as the orchestrator:
 
-- **Start every agent in the foreground** and wait for its result before going on. Claude Code: the `Agent` tool without `run_in_background: true` (set it to `false` where the tool starts agents in the background by default). Codex: `spawn_agent` (named as « Codex: the task name » says), then `wait_agent` until it finishes. Another agent: the form of delegation that returns the result within your turn, or « Without background agents » when it has none.
+- **Start every agent in the foreground** and wait for its result before going on. Use [external roles](#external-roles) for a different agent. For native delegation, Claude Code: the `Agent` tool without `run_in_background: true` (set it to `false` where the tool starts agents in the background by default). Codex: `spawn_agent` (named as « Codex: the task name » says), then `wait_agent` until it finishes. Another agent: the form of delegation that returns the result within your turn, or « Without background agents » when it has none.
 - **One issue after another:** take an issue as far as `SKILL.md` goes without a person before you start the next issue's first agent. Only the parallelism of `build.parallel_workers` is lost. Each agent is still a fresh, separate agent with its own description, so the review stays independent: it costs no points, and the score breakdown says nothing about it.
 - **A message to an agent that already reported** goes through the table's way only when the answer comes back within your turn (Codex: send it input, then `wait_agent`). Claude Code's `SendMessage` resumes the agent in the background: start a « Fresh agent instead of a message » in the foreground.
 - **Run your own long commands in the foreground** too, as the other roles do (« Wait for a long command »).
@@ -88,7 +147,7 @@ In such a run, as the orchestrator:
 
 ## Without background agents
 
-Run the roles yourself, one issue at a time, in the order of `SKILL.md`, working in the issue's worktree:
+For roles assigned to your own agent, run them yourself, one issue at a time, in the order of `SKILL.md`, working in the issue's worktree:
 
 - Read `worker.md` and build; then **clear what you know of the build** before reviewing: start a new session or conversation for the review if your agent allows it, so the reviewer reads the branch cold. A review by the agent that wrote the code is weaker: say so in the score breakdown and subtract 10 points (« review not independent »).
 - Read `shipper.md` and ship.
