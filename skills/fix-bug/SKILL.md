@@ -13,6 +13,8 @@ You are the **orchestrator** of `build-feature`, for bug issues. You never write
 
 Give every agent a short description that names its role and its issue as `<reference>`, and nothing else: `check-bug <reference>`, `Debug <reference>`, `Review <reference>` (every round), `Ship <reference>`. For Codex, it goes in `task_name` ([the task name](../build-feature/coding-agents.md#codex-the-task-name)).
 
+Before step 0 run [role assignment preflight](../build-feature/coding-agents.md#role-assignments). Follow the same dispatch and failure rules throughout, using `worker` for every debugger launch and correction.
+
 Apply [the reasoning effort rule](../build-feature/coding-agents.md#reasoning-effort-at-launch) at every fresh subagent start in this workflow, including bug checks, debuggers, reviewers, shippers and launch retries.
 
 ## 0. Check the machine, 1a. Clean up merged work
@@ -102,4 +104,4 @@ As `build-feature` steps 4 to 7, with these prompts and rules:
 - `fix-bug` takes only issues with `bugs.label`, `build-feature` only those with the spec label, and `bugs.label` never equals a label of `issues.labels`: they never take the same issue. Both may run at the same time, each within its own `build.parallel_workers` cap.
 - The rules of `build-feature` apply: never weaken a test, a rule, a gate or the threshold to merge.
 - The debugger never edits the issue body, and nobody closes a bug except the merge of its fix.
-- Without background agents, run the roles yourself as « Without background agents » of [coding-agents.md](../build-feature/coding-agents.md) says, with the role `debugger` in place of `builder`: `Work item: <reference> (debugger)` after debugging or reworking a fix.
+- Without background agents, run only the roles assigned to your own agent yourself as « Without background agents » of [coding-agents.md](../build-feature/coding-agents.md) says, with the role `debugger` in place of `builder`: `Work item: <reference> (debugger)` after debugging or reworking a fix.

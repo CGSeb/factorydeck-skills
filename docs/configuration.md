@@ -78,6 +78,37 @@ When the project is on FactoryDeck, `tracker.team`, `tracker.project` and `track
 
 A project set up before this section keeps working: without a `tracker` section, or without the file it names, the skills read the issue operations from the `## Issues` section of `docs/agents/git-host.md`. [operations.md](../skills/setup-factory/operations.md) states the rule. Re-run `/setup-factory` to move them.
 
+## Coding agents by role
+
+Which agent should build, review and ship? In both build-feature and fix-bug, `worker` builds the feature or debugs the bug. The agent you invoke orchestrates interactive work. On a runner the first ID in `agents.used` at queue time orchestrates, even if you reorder the list later. It keeps the checks, issue claim, score and merge decisions.
+
+```yaml
+agents:
+  used: [claude-code, codex]
+  instructions_file: AGENTS.md
+  skills_folder: .agents/skills/
+  by_role:
+    worker: codex
+    reviewer: claude-code
+    shipper: claude-code
+  models:
+    spec_check: session-default
+    worker:
+      codex: gpt-5.4
+    reviewer: opus
+    shipper: haiku
+  model_aliases:
+    standard:
+      codex: gpt-5.4
+      claude-code: sonnet
+```
+
+Here Codex builds with gpt-5.4 and Claude Code reviews with opus and ships with haiku. With `model:standard`, the reviewer switches to sonnet. The builder keeps gpt-5.4 and shipping stays on haiku.
+
+Omit any role to inherit the orchestrator. Omit the whole mapping or use `{}` to keep the existing workflow with any agent. With overrides, the first ID, orchestrator and assignments must be `codex` or `claude-code`. Include every assigned ID in `used`. A missing model map entry or `session-default` leaves the choice to the target session.
+
+For interactive use, sign in locally to the CLIs you need. For queued work, upgrade the skills, instance and runner together to releases supporting [FactoryDeck #807](https://github.com/CGSeb/factorydeck/issues/807) before enabling overrides. For both logins configure `OPENAI_API_KEY` and either `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` in the same runner's private environment. Restart it with both agents enabled. The runner supplies `FACTORYDECK_ROLE_AGENTS` for the job. A missing assignment stops the batch before claim.
+
 ## Model labels
 
 An issue can run its worker (or debugger) and its reviewers on another model than `agents.models`, with a label such as `model:sonnet`. The prefix is the optional `issues.model_label_prefix` (`model:` when absent; GitLab scoped labels such as `model::sonnet` need `model_label_prefix: "model::"`, and GitLab then keeps one label per scope). `/setup-factory` does not ask for it.
@@ -89,7 +120,7 @@ An issue can run its worker (or debugger) and its reviewers on another model tha
 - `write-spec` may recommend a model when it writes a spec, and `report-bug` when it opens a bug (one agent in `agents.used`, a configured worker model it can rank, GitHub or GitLab): once you agree, the skill creates the label and adds it to the issue. Neither changes a model label later.
 - The score report adds a line `Model: <name> (label <label>) for <roles>.` when a model label was applied.
 
-Set optional `agents.model_aliases` to use the same label across coding agents. For example, `model:standard` selects `sonnet` for a Claude Code batch and `gpt-6.2-sol` for a Codex batch. Use the literal model IDs that your agents accept. The IDs below are illustrative.
+Set optional `agents.model_aliases` to use the same label across coding agents. For example, `model:standard` selects `sonnet` for a Claude Code role and `gpt-6.2-sol` for a Codex role. Use the literal model IDs that your agents accept. The IDs below are illustrative.
 
 ```yaml
 agents:
@@ -105,7 +136,7 @@ agents:
       codex: gpt-6.3-astra
 ```
 
-Alias keys and mapped names use the [model name syntax](../skills/build-feature/SKILL.md#model-labels). Keys must be lowercase, and `session-default` is reserved as a value. Each alias maps at least one coding agent ID to a literal model name or `session-default`. Builds and fixes look up the agent running the batch, even when it is listed second in `agents.used`. When an alias omits that agent, they warn once per issue and label set in the batch and use the configured model of each role. Alias lookup runs once. Names such as `haiku`, `sonnet` and `opus` keep their literal meaning unless you explicitly define them as aliases.
+Alias keys and mapped names use the [model name syntax](../skills/build-feature/SKILL.md#model-labels). Keys must be lowercase, and `session-default` is reserved as a value. Each alias maps at least one coding agent ID to a literal model name or `session-default`. Builds and fixes look up the agent running each role, even when it is listed second in `agents.used`. When an alias omits that agent, they warn once per issue, agent and label set in the batch and use the configured model of each role. Alias lookup runs once. Names such as `haiku`, `sonnet` and `opus` keep their literal meaning unless you explicitly define them as aliases.
 
 ### Rolling out aliases
 
@@ -125,7 +156,7 @@ agents:
       codex: low
 ```
 
-A role accepts a single effort name or a map from coding agent ID to effort name. The agent running the batch supplies the map key. Names are 1 to 32 ASCII characters, starting with a lowercase letter and continuing with lowercase letters, digits, underscores or hyphens. The selected tool determines which names it supports. Leave the section, role or agent entry out, or use `session-default`, to omit the override without a warning.
+A role accepts a single effort name or a map from coding agent ID to effort name. The agent running the role supplies the map key. Names are 1 to 32 ASCII characters, starting with a lowercase letter and continuing with lowercase letters, digits, underscores or hyphens. The selected tool determines which names it supports. Leave the section, role or agent entry out, or use `session-default`, to omit the override without a warning.
 
 The skills select effort for each fresh subagent independently of its model and keep the original effort when resuming an agent. If the selected tool cannot apply an override, the skills report it once per role per issue per batch. If a launch explicitly rejects the effort before work starts, they retry once with the same model and omit the effort override. See the [coding-agent guide](../skills/build-feature/coding-agents.md#reasoning-effort-at-launch) for supported options and fallback behaviour.
 

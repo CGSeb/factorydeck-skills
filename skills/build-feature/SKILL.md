@@ -15,11 +15,13 @@ You are the **orchestrator**. You never write feature code: you plan, start one 
 
 Give every agent you start a short description that names its role and its issue as `<reference>`, and nothing else: `check-spec <reference>`, `Worker for <reference>`, `Review <reference>` (every round), `Ship <reference>`. Claude Code records that description with the agent's transcript; for Codex, it goes in `task_name`, as `review_12` for `Review #12` ([the task name](coding-agents.md#codex-the-task-name)). FactoryDeck reads its role and its issue there, and the branch an agent records is the one it was started from (`<main>`), not its worktree's. Write no `Work item:` line yourself while agents run: your own work is shared among their issues.
 
+Before step 0 run [role assignment preflight](coding-agents.md#role-assignments). Follow its dispatch and failure rules for every role start and message, including retries and resumed issues.
+
 Apply [the reasoning effort rule](coding-agents.md#reasoning-effort-at-launch) at every fresh subagent start in this workflow, including spec checks, workers, reviewers, shippers and launch retries.
 
 ## 0. Check the machine
 
-When `checks.services.check` in `docs/agents/factory.yml` is not `none`, run it before anything else, even before cleaning up:
+When `checks.services.check` in `docs/agents/factory.yml` is not `none`, run it immediately after role preflight, before cleaning up:
 
 - It fails: **stop here**. Claim nothing, start no agent, and tell the person in one sentence what to start by hand (`checks.services.manual_start`) and to say when it runs. Never start it yourself. When the person confirms, run this step again.
 - It succeeds: run `checks.services.start` in the main checkout, unless it is `none`, (the only place it runs), then go on.
@@ -164,16 +166,16 @@ Both `build-feature` and `fix-bug` use this rule. An issue can choose the model 
 3. Resolve one valid name:
    - `session-default`, in any case, selects the session's model.
    - Look for the lowercase name in `agents.model_aliases`. With no alias at that key, use the literal name in its original spelling. This includes provider names such as `sonnet`, `opus` and `haiku`.
-   - For a configured alias, look up the ID of the coding agent actually running the batch, regardless of its position in `agents.used`. Use that entry as a literal model name or `session-default`. Resolve only once: a mapped name that is also an alias stays literal.
-   - If the alias has no entry for the current agent, use this role's configured model and warn with `model alias <alias> has no entry for <agent>`. Pass only the configured fallback to the agent.
+   - For a configured alias, look up the ID of the agent selected for this role, regardless of its position in `agents.used`. Use that entry as a literal model name or `session-default`. Resolve only once: a mapped name that is also an alias stays literal.
+   - If the alias has no entry for the selected role agent, use this role's configured model and warn with `model alias <alias> has no entry for <agent>`. Pass only the configured fallback to the agent.
 
-A configured fallback uses this role's value in `agents.models`, selecting the current agent's entry when the value is a map. Report each warning once per issue and set of model labels per batch, in one line `Issue <reference>: <reason>; using the configured models.` A failed read has its own warning and leaves the last observed set intact.
+A configured fallback uses this role's value in `agents.models`, using the role agent's entry when the value is a map. Report each warning once per issue, role agent and set of model labels per batch, in one line `Issue <reference>: <reason>; using the configured models.` A failed read has its own warning and leaves the last observed set intact.
 
-Start the role with the selected model (« Start an agent on the model of its role » in [coding-agents.md](coding-agents.md)). If the agent cannot choose a subagent's model or you run the roles yourself, use the session's model. When that prevents applying a model label, say once per issue `Issue <reference>: model label <label> not applied, this agent cannot choose a subagent's model.`
+Start the role with the selected model through [dispatch](coding-agents.md#dispatch). If the agent cannot choose a subagent's model or you run the roles yourself, use the session's model. When that prevents applying a model label, say once per issue `Issue <reference>: model label <label> not applied, this agent cannot choose a subagent's model.`
 
-When a selected label model is refused (the start call is rejected or the agent ends on a model error before doing any work), warn with `model <name> of label <label> refused (<error>)` and retry on the configured role model. Use the configured models for subsequent starts on that issue while the same set of model labels remains. Read labels again before the retry, as for any fresh start. When a different set is observed, resolve it normally, including on that retry.
+When a selected label model is refused (the start call is rejected or the agent ends on a model error before doing any work), warn with `model <name> of label <label> refused (<error>)` (sanitize the error) and retry on the configured role model. Use the configured models for subsequent starts on that issue with that agent while the same set of model labels remains. Read labels again before the retry, as for any fresh start. When a different set is observed, resolve it normally, including on that retry.
 
-Model labels do not change the issue's place in the queue or the orchestrator's model. Leave all existing model labels on the issue as they are.
+A refusal on one agent never suppresses another agent's choice. Model labels do not change the issue's place in the queue or the orchestrator's model. Leave all existing model labels on the issue as they are.
 
 Record each worker, debugger and reviewer start in the branch's factory folder (`models.md`, one line per start: role, model name, label or `configured`). For an applied alias, record the model it selected and the original issue label. Record a configured fallback as `configured`. When a role ran on a label model, include the line of [serenity.md](serenity.md) step 3.
 

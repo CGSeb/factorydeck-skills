@@ -48,14 +48,19 @@ agents:
   used: [<claude-code>]
   instructions_file: AGENTS.md
   skills_folder: .agents/skills/
-  # A model name the agent that runs build-feature accepts for a subagent, or session-default.
+  # Optional. Missing roles inherit the orchestrator. List every selected ID in used.
+  # by_role:
+  #   worker: codex  # Also the debugger
+  #   reviewer: claude-code
+  #   shipper: claude-code
+  # A model the role agent accepts, or session-default.
   # With several agents, map each one to its model: { claude-code: haiku, codex: <model> }.
   models:
     spec_check: session-default
     worker: session-default
     reviewer: session-default
     shipper: session-default
-  # Optional. Resolve issue model labels by the coding agent running the batch.
+  # Optional. Resolve issue model labels by the coding agent running each role.
   # model_aliases:
   #   standard:
   #     claude-code: sonnet
