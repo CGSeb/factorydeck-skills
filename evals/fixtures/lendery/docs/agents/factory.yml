@@ -56,6 +56,16 @@ issues:
     needs_spec: agent:needs-spec
     review: agent:review
     blocked: agent:blocked
+bugs:
+  label: bug
+  branch_name: "fix/NNN-short-name"
+  pull_request_title: "<Subject>"
+  format:
+    sections:
+      observed: "## Observed"
+      expected: "## Expected"
+      steps: "## Steps to reproduce"
+      environment: "## Environment"
 build:
   parallel_workers: 1
   review_rounds: 2
