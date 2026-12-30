@@ -1,0 +1,71 @@
+version: 2
+repository:
+  git_host: github
+  git_host_commands: docs/agents/git-host.md
+  main_branch: main
+  merge_method: squash
+tracker:
+  kind: github
+  commands: docs/agents/tracker.md
+agents:
+  used: [claude-code]
+  instructions_file: AGENTS.md
+  skills_folder: .agents/skills/
+  models:
+    spec_check: session-default
+    worker: session-default
+    reviewer: session-default
+    shipper: session-default
+people:
+  language: English
+  hand_work_to: "@me"
+checks:
+  command: "npm run check"
+  verification_skill: none
+  services:
+    check: none
+    start: none
+    manual_start: none
+    stack: none
+specs:
+  location: repository
+  folder: docs/specs/
+  file_name: NNN-short-name.md
+  product_context: none
+  format:
+    status_line: "Status:"
+    status_values:
+      draft: draft
+      ready: ready
+      done: done
+    depends_on_line: "Depends on:"
+    checked_line: "Checked:"
+    sections:
+      user_goal: "## User goal"
+      criteria: "## Acceptance criteria"
+      rules: "## Rules"
+      proof: "## Expected proof"
+      out_of_scope: "## Out of scope"
+issues:
+  title: "NNN · Name"
+  dependencies: depends-on-line
+  labels:
+    spec: spec
+    ready: agent:ready
+    working: agent:working
+    needs_spec: agent:needs-spec
+    review: agent:review
+    blocked: agent:blocked
+build:
+  parallel_workers: 1
+  review_rounds: 2
+  branch_name: "feat/NNN-short-name"
+  commit_convention: none
+  pull_request_title: "<Subject>"
+  code_comments: directives-only
+  auto_merge: false
+  serenity_threshold: 80
+  main_branch_protection: true
+protected_paths:
+  - AGENTS.md
+  - docs/agents/
