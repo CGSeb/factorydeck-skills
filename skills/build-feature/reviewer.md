@@ -32,6 +32,18 @@ When your task names the commit of the previous review (« later round, since `<
 6. **Project rules**: what the instructions files ask about organisation, type safety and tests.
 7. **Undeclared limits**: a case of the data or of the spec that the branch does not handle, and that the pull request body does not mention. A missing test of code that handles the case is a finding, not a limit.
 
+### Severity of a finding
+
+Rank each finding by what happens if the branch merges as it is, not by how small its fix is. A rule that names a level for a finding wins over this table.
+
+| Level | What merging it does |
+| --- | --- |
+| `blocker` | A main flow of the feature, or one that worked before, fails every time; or stored data is lost or wrong |
+| `major` | Someone using the product, or one of its own clients, can meet it: a sentence of the spec's criteria or rules does not hold, a result is wrong, or something that worked no longer does, even for a rare input or order of events |
+| `minor` | The product does what the spec says for everyone who uses it: a missing or weak test, a project rule, or a case that only a hand-made request reaches, even against a sentence of the spec |
+
+Each fact goes in one list. What contradicts a sentence of the spec, or gives a wrong result, is a finding, even when it is also something the spec did not ask for or a case the pull request body does not mention. `unsettled_choices` takes what the spec leaves open, `undeclared_limits` a case the spec names or the data holds that the branch leaves aside without a wrong result.
+
 ## Report
 
 End with this block, and nothing after it. `findings` holds only problems you verified by reading the code, each with `file:line`; leave out style preferences and guesses.
