@@ -40,3 +40,17 @@ grep -rnE '\b(gh|glab) ' skills --exclude-dir=setup-factory --include=SKILL.md -
 ```
 
 The adf-check line prints `ok: …`; the others must print nothing (the last one: CLI commands belong in the git host files). Then try the changed skill on a real repository.
+
+## Evals
+
+`evals/` holds test cases for `check-spec`, `check-bug` and the reviewer of `build-feature`, each with a small synthetic app and its graders. They call a model and cost money: no CI runs them.
+
+- **When you change one of these skills, run its cases before and after the change**, at least 2 runs each, and give both results in the pull request. The tags are `check-spec`, `check-bug`, `reviewer`, and `severity` for the levels of the reviewer's findings only.
+- When a skill gets something wrong on a real project, add a case that reproduces it, with synthetic names and data.
+- When the behaviour you want changes, update the graders in the same pull request.
+
+```bash
+claude plugin eval . --tag severity --ablation none --scaffold --runs 2 --model claude-sonnet-5-6 --judge-model claude-sonnet-5-6 --max-cost-usd 5
+```
+
+`--scaffold` runs the `fixture.sh` of each case. Without `--ablation none`, each case also runs without the plugin, which shows what the skill adds and about doubles the cost. Results go to `evals/results/`, which is not committed.
